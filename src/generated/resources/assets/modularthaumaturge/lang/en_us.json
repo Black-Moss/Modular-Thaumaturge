@@ -214,10 +214,10 @@
   "item.modularthaumaturge.vis_output_hatch_small": "Small Vis Output Hatch",
   "item.modularthaumaturge.vis_output_hatch_tiny": "Tiny Vis Output Hatch",
   "item_group.modularthaumaturge.modularthaumaturge": "Modular Thaumaturge",
-  "requirement.modularthaumaturge:flux": "Flux",
-  "requirement.modularthaumaturge:flux.description": "Scrub or pollute flux in nearby chunks.",
-  "requirement.modularthaumaturge:vis": "Vis",
-  "requirement.modularthaumaturge:vis.description": "Consume or produce vis in nearby chunks.",
   "requirement.thaumaturge:essentia": "Essentia",
-  "requirement.thaumaturge:essentia.description": "Transfer essentia with adjacent storage."
+  "requirement.thaumaturge:essentia.description": "Transfer essentia with adjacent storage.",
+  "requirement.thaumaturge:flux": "Flux",
+  "requirement.thaumaturge:flux.description": "Scrub or pollute flux in nearby chunks.",
+  "requirement.thaumaturge:vis": "Vis",
+  "requirement.thaumaturge:vis.description": "Consume or produce vis in nearby chunks."
 }

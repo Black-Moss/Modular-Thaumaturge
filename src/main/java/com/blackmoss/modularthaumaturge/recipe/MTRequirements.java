@@ -10,6 +10,7 @@ import com.blackmoss.modularthaumaturge.ModularThaumaturge;
 import com.blackmoss.modularthaumaturge.common.AuraAmounts;
 import com.blackmoss.modularthaumaturge.hatch.EssentiaCapability;
 import com.blackmoss.modularthaumaturge.hatch.MTHatchKinds;
+import com.leclowndu93150.thaumaturge.TTIds;
 import com.leclowndu93150.thaumaturge.api.aspect.AspectInstance;
 import com.leclowndu93150.thaumaturge.api.aspect.AspectList;
 import com.mojang.serialization.Codec;
@@ -26,7 +27,9 @@ import java.util.Map;
 import java.util.Set;
 
 public final class MTRequirements {
-    private static final Identifier ESSENTIA_ID = Identifier.fromNamespaceAndPath("thaumaturge", "essentia");
+    private static final Identifier VIS_ID = TTIds.rl("vis");
+    private static final Identifier FLUX_ID = TTIds.rl("flux");
+    private static final Identifier ESSENTIA_ID = TTIds.rl("essentia");
 
     private static final Codec<IoDirection> IO_CODEC = Codec.STRING.comapFlatMap(
             value -> switch (value.toLowerCase(Locale.ROOT)) {
@@ -37,19 +40,20 @@ public final class MTRequirements {
             value -> value == IoDirection.INPUT ? "input" : "output");
 
     public static final RequirementKind<AuraPayload> VIS =
-            registerAura("vis", MTHatchKinds.VIS.id(), "vis");
+            registerAura("vis", VIS_ID, MTHatchKinds.VIS.id(), "vis");
     public static final RequirementKind<AuraPayload> FLUX =
-            registerAura("flux", MTHatchKinds.FLUX.id(), "flux");
+            registerAura("flux", FLUX_ID, MTHatchKinds.FLUX.id(), "flux");
     public static final RequirementKind<EssentiaPayload> ESSENTIA = registerEssentia();
 
     private static RequirementKind<AuraPayload> registerAura(
             String path,
+            Identifier requirementId,
             Identifier capabilityId,
             String tag) {
         return RequirementKinds.register(new RequirementExtension<>() {
             @Override
             public Identifier id() {
-                return ModularThaumaturge.id(path);
+                return requirementId;
             }
 
             @Override
@@ -81,19 +85,20 @@ public final class MTRequirements {
             @Override
             public TypePresentation presentation() {
                 return new TypePresentation(
-                        "requirement." + ModularThaumaturge.id(path),
-                        "requirement." + ModularThaumaturge.id(path) + ".description");
+                        "requirement." + requirementId,
+                        "requirement." + requirementId + ".description");
             }
 
             @Override
             public RequirementExecution<AuraPayload> execution() {
-                return (value, context) -> planAura(path, capabilityId, value, context);
+                return (value, context) -> planAura(path, requirementId, capabilityId, value, context);
             }
         });
     }
 
     private static RequirementPlanSpec planAura(
             String path,
+            Identifier requirementId,
             Identifier capabilityId,
             AuraPayload value,
             PlanningView context) {
@@ -102,7 +107,7 @@ public final class MTRequirements {
                 .toList();
         if (caps.isEmpty() || value.amount() <= 0.0F)
             return context.blocked(context.failure(ModularThaumaturge.id("missing_" + path + "_hatch"),
-                    ModularThaumaturge.id(path), Map.of("reason", "missing_hatch")));
+                    requirementId, Map.of("reason", "missing_hatch")));
 
         OperationPlanner planner = getPlanner(value, caps);
         return context.deferred(context.requestedParallelism(), planner, null);

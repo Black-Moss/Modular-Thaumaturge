@@ -214,10 +214,10 @@
   "item.modularthaumaturge.vis_output_hatch_small": "小型灵气输出仓",
   "item.modularthaumaturge.vis_output_hatch_tiny": "微型灵气输出仓",
   "item_group.modularthaumaturge.modularthaumaturge": "模块化神秘使",
-  "requirement.modularthaumaturge:flux": "咒波",
-  "requirement.modularthaumaturge:flux.description": "净化或污染附近区块中的咒波。",
-  "requirement.modularthaumaturge:vis": "灵气",
-  "requirement.modularthaumaturge:vis.description": "消耗或产生附近区块中的灵气。",
   "requirement.thaumaturge:essentia": "源质",
-  "requirement.thaumaturge:essentia.description": "与相邻的源质容器交换源质。"
+  "requirement.thaumaturge:essentia.description": "与相邻的源质容器交换源质。",
+  "requirement.thaumaturge:flux": "咒波",
+  "requirement.thaumaturge:flux.description": "净化或污染附近区块中的咒波。",
+  "requirement.thaumaturge:vis": "灵气",
+  "requirement.thaumaturge:vis.description": "消耗或产生附近区块中的灵气。"
 }

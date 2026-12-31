@@ -2,6 +2,7 @@ package com.blackmoss.modularthaumaturge.compat.kubejs;
 
 import cn.howxu.mmcr.api.machine.BlockPredicate;
 
+@SuppressWarnings("unused")
 public interface MTPortSelectorsJS {
     default BlockPredicate anyOfEssentiaInput() {
         return MTPortSelectors.anyOfEssentiaInput();

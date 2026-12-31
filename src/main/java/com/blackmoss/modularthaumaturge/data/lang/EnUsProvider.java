@@ -24,10 +24,10 @@ public class EnUsProvider extends LazyCatLanguageProvider {
             add("container.mmcr." + kind.id(), containerName(kind));
         }
 
-        add("requirement.modularthaumaturge:vis", "Vis");
-        add("requirement.modularthaumaturge:vis.description", "Consume or produce vis in nearby chunks.");
-        add("requirement.modularthaumaturge:flux", "Flux");
-        add("requirement.modularthaumaturge:flux.description", "Scrub or pollute flux in nearby chunks.");
+        add("requirement.thaumaturge:vis", "Vis");
+        add("requirement.thaumaturge:vis.description", "Consume or produce vis in nearby chunks.");
+        add("requirement.thaumaturge:flux", "Flux");
+        add("requirement.thaumaturge:flux.description", "Scrub or pollute flux in nearby chunks.");
         add("requirement.thaumaturge:essentia", "Essentia");
         add("requirement.thaumaturge:essentia.description", "Transfer essentia with adjacent storage.");
 
