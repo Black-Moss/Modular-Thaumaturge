@@ -1,8 +1,15 @@
 package com.blackmoss.modularthaumaturge.data.tag;
 
 import com.blackmoss.modularthaumaturge.ModularThaumaturge;
+import com.blackmoss.modularthaumaturge.hatch.MTHatchKind;
+import com.blackmoss.modularthaumaturge.hatch.MTHatchKinds;
+import com.blackmoss.modularthaumaturge.registry.MTBlocks;
 import net.minecraft.core.HolderLookup;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.data.PackOutput;
+import net.minecraft.resources.Identifier;
+import net.minecraft.tags.TagKey;
+import net.minecraft.world.level.block.Block;
 import net.neoforged.neoforge.common.data.BlockTagsProvider;
 import org.jspecify.annotations.NonNull;
 
@@ -17,7 +24,12 @@ public final class ModBlockTagsProvider extends BlockTagsProvider {
 
     @Override
     protected void addTags(HolderLookup.@NonNull Provider registries) {
-
+        for (MTHatchKind kind : MTHatchKinds.ALL) {
+            Block block = MTBlocks.byId(kind.id()).get();
+            for (Identifier tagId : HatchTags.tagIds(kind)) {
+                tag(TagKey.create(Registries.BLOCK, tagId)).add(block);
+            }
+        }
     }
 
     @Override

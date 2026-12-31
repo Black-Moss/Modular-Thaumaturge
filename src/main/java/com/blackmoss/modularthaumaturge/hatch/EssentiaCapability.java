@@ -9,6 +9,7 @@ import cn.howxu.mmcr.api.capability.plan.CapabilityRequests;
 import cn.howxu.mmcr.api.capability.plan.CapabilityResult;
 import cn.howxu.mmcr.api.capability.status.*;
 import cn.howxu.mmcr.publicapi.recipe.IoDirection;
+import cn.howxu.mmcr.util.IOType;
 import com.leclowndu93150.thaumaturge.api.aspect.Aspects;
 import com.leclowndu93150.thaumaturge.api.aspect.IAspect;
 import com.leclowndu93150.thaumaturge.api.essentia.EssentiaCapabilities;
@@ -30,6 +31,7 @@ public final class EssentiaCapability implements MachineCapability, OperationFac
     private final MTHatchBlockEntity _port;
     private final CapabilityType _type;
     private final CapabilityView _view;
+
     public EssentiaCapability(MTHatchBlockEntity port, CapabilityType type) {
         _port = port;
         _type = type;
@@ -85,17 +87,22 @@ public final class EssentiaCapability implements MachineCapability, OperationFac
     @Override
     public CapabilityOperation prepareOperation(CapabilityRequest request) {
         if (!(request instanceof CapabilityRequests.ResourceRequest<?> resourceRequest))
-            return transaction -> failure(BuiltinFailureReasons.UNSUPPORTED_REQUEST, Map.of());
-        boolean output = request.ioType() == cn.howxu.mmcr.util.IOType.OUTPUT;
+            return _ -> failure(BuiltinFailureReasons.UNSUPPORTED_REQUEST, Map.of());
+        boolean output = request.ioType() == IOType.OUTPUT;
         return transaction -> {
             for (CapabilityRequests.ResourceAction<?> action : resourceRequest.actions()) {
                 if (!(action.resource() instanceof AspectResource(String tag)))
                     return failure(BuiltinFailureReasons.WRONG_RESOURCE_TYPE, Map.of());
+                if (action.amount() > _port.capacity())
+                    return failure(output
+                                    ? BuiltinFailureReasons.MISSING_OUTPUT : BuiltinFailureReasons.MISSING_INPUT,
+                            Map.of("limit", Long.toString(_port.capacity())));
                 boolean done = apply(output ? IoDirection.OUTPUT : IoDirection.INPUT,
                         tag, Math.toIntExact(action.amount()), transaction);
                 if (!done)
                     return failure(output
-                            ? BuiltinFailureReasons.MISSING_OUTPUT : BuiltinFailureReasons.MISSING_INPUT, Map.of());
+                                    ? BuiltinFailureReasons.MISSING_OUTPUT : BuiltinFailureReasons.MISSING_INPUT,
+                            Map.of("limit", Long.toString(_port.capacity())));
             }
             return CapabilityResult.successful();
         };
@@ -109,6 +116,8 @@ public final class EssentiaCapability implements MachineCapability, OperationFac
         Level level = _port.getLevel();
         if (level == null || amount <= 0)
             return false;
+        if (amount > _port.capacity())
+            return false;
 
         Identifier aspectId = Identifier.tryParse(aspectTag);
         Holder<IAspect> aspect = aspectId == null ? null
@@ -117,13 +126,20 @@ public final class EssentiaCapability implements MachineCapability, OperationFac
             return false;
 
         List<IEssentiaStorage> storages = adjacentStorages(level, _port.getBlockPos());
+        MTEssentiaHatchBlockEntity hatch = _port instanceof MTEssentiaHatchBlockEntity port ? port : null;
         int remaining = amount;
+        if (io == IoDirection.INPUT && hatch != null) {
+            remaining -= hatch.extract(aspect, remaining, transaction);
+        }
         for (IEssentiaStorage storage : storages) {
             if (remaining <= 0) break;
             int moved = io == IoDirection.INPUT
                     ? storage.extract(aspect, remaining, transaction)
                     : storage.insert(aspect, remaining, transaction);
             remaining -= moved;
+        }
+        if (io == IoDirection.OUTPUT && remaining > 0 && hatch != null) {
+            remaining -= hatch.insert(aspect, remaining, transaction);
         }
         return remaining <= 0;
     }

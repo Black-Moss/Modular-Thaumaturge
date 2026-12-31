@@ -9,50 +9,102 @@ import com.blackmoss.modularthaumaturge.mixin.ModBlockEntitiesAccessor;
 import com.blackmoss.modularthaumaturge.registry.MTBlockEntities;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 
-import java.util.List;
+import java.util.*;
 
 public final class MTHatchKinds {
     public static final CapabilityType VIS = new CapabilityType(ModularThaumaturge.id("vis"));
     public static final CapabilityType FLUX = new CapabilityType(ModularThaumaturge.id("flux"));
     public static final CapabilityType ESSENTIA = new CapabilityType(ModularThaumaturge.id("essentia"));
 
-    public static final MTHatchKind VIS_INPUT = new MTHatchKind(
-            "vis_input_hatch", IOType.INPUT, VIS,
-            MTHatchKinds::createAuraEntity);
-    public static final MTHatchKind VIS_OUTPUT = new MTHatchKind(
-            "vis_output_hatch", IOType.OUTPUT, VIS,
-            MTHatchKinds::createAuraEntity);
-    public static final MTHatchKind FLUX_INPUT = new MTHatchKind(
-            "flux_input_hatch", IOType.INPUT, FLUX,
-            MTHatchKinds::createAuraEntity);
-    public static final MTHatchKind FLUX_OUTPUT = new MTHatchKind(
-            "flux_output_hatch", IOType.OUTPUT, FLUX,
-            MTHatchKinds::createAuraEntity);
-    public static final MTHatchKind ESSENTIA_INPUT = new MTHatchKind(
-            "essentia_input_bus", IOType.INPUT, ESSENTIA,
-            MTHatchKinds::createEssentiaEntity);
-    public static final MTHatchKind ESSENTIA_OUTPUT = new MTHatchKind(
-            "essentia_output_bus", IOType.OUTPUT, ESSENTIA,
-            MTHatchKinds::createEssentiaEntity);
+    public static final String VIS_INPUT_BASE = "vis_input_hatch";
+    public static final String VIS_OUTPUT_BASE = "vis_output_hatch";
+    public static final String FLUX_INPUT_BASE = "flux_input_hatch";
+    public static final String FLUX_OUTPUT_BASE = "flux_output_hatch";
+    public static final String ESSENTIA_INPUT_BASE = "essentia_input_bus";
+    public static final String ESSENTIA_OUTPUT_BASE = "essentia_output_bus";
 
-    public static final List<MTHatchKind> ALL = List.of(
-            VIS_INPUT, VIS_OUTPUT,
-            FLUX_INPUT, FLUX_OUTPUT,
-            ESSENTIA_INPUT, ESSENTIA_OUTPUT);
+    public static final int EXTENDED_AURA_DETECTION_TIER = AuraHatchSize.values().length;
+    public static final int EXTENDED_ESSENTIA_DETECTION_TIER = EssentiaHatchSize.values().length;
+
+    public static final List<MTHatchKind> ALL;
+    public static final Map<String, MTHatchKind> BY_ID;
 
     private static boolean registered;
+
+    static {
+        List<SizeEntry> auraSizes = auraSizes();
+        List<SizeEntry> essentiaSizes = essentiaSizes();
+        List<MTHatchKind> list = new ArrayList<>();
+        addFamily(list, VIS_INPUT_BASE, IOType.INPUT, VIS, MTHatchKinds::createAuraEntity, auraSizes);
+        addFamily(list, VIS_OUTPUT_BASE, IOType.OUTPUT, VIS, MTHatchKinds::createAuraEntity, auraSizes);
+        addFamily(list, FLUX_INPUT_BASE, IOType.INPUT, FLUX, MTHatchKinds::createAuraEntity, auraSizes);
+        addFamily(list, FLUX_OUTPUT_BASE, IOType.OUTPUT, FLUX, MTHatchKinds::createAuraEntity, auraSizes);
+        addFamily(list, ESSENTIA_INPUT_BASE, IOType.INPUT, ESSENTIA, MTHatchKinds::createEssentiaEntity, essentiaSizes);
+        addFamily(list, ESSENTIA_OUTPUT_BASE, IOType.OUTPUT, ESSENTIA, MTHatchKinds::createEssentiaEntity, essentiaSizes);
+        ALL = List.copyOf(list);
+        Map<String, MTHatchKind> map = new LinkedHashMap<>();
+        for (MTHatchKind kind : ALL) {
+            map.put(kind.id(), kind);
+        }
+        BY_ID = Collections.unmodifiableMap(map);
+    }
+
+    private static List<SizeEntry> auraSizes() {
+        List<SizeEntry> sizes = new ArrayList<>();
+        for (AuraHatchSize size : AuraHatchSize.values()) {
+            sizes.add(new SizeEntry(size.id(), size.capacity(), false, size.ordinal()));
+        }
+        for (ExtendedAuraHatchSize size : ExtendedAuraHatchSize.values()) {
+            sizes.add(new SizeEntry(size.id(), size.capacity(), true, EXTENDED_AURA_DETECTION_TIER));
+        }
+        return sizes;
+    }
+
+    private static List<SizeEntry> essentiaSizes() {
+        List<SizeEntry> sizes = new ArrayList<>();
+        for (EssentiaHatchSize size : EssentiaHatchSize.values()) {
+            sizes.add(new SizeEntry(size.id(), size.capacity(), false, size.ordinal()));
+        }
+        for (ExtendedEssentiaHatchSize size : ExtendedEssentiaHatchSize.values()) {
+            sizes.add(new SizeEntry(size.id(), size.capacity(), true, EXTENDED_ESSENTIA_DETECTION_TIER));
+        }
+        return sizes;
+    }
+
+    private static void addFamily(
+            List<MTHatchKind> list,
+            String baseId,
+            IOType ioType,
+            CapabilityType capabilityType,
+            BlockEntityType.BlockEntitySupplier<? extends BlockEntity> entityFactory,
+            List<SizeEntry> sizes) {
+        for (SizeEntry size : sizes) {
+            String id = size.extended()
+                    ? "extended_" + baseId + "_" + size.id()
+                    : ("normal".equals(size.id()) ? baseId : baseId + "_" + size.id());
+            list.add(new MTHatchKind(id, baseId, size.id(), size.extended(), ioType, capabilityType,
+                    size.capacity(), size.detectionTier(), entityFactory));
+        }
+    }
+
+    private record SizeEntry(String id, long capacity, boolean extended, int detectionTier) {
+    }
+
+    public static MTHatchKind byId(String id) {
+        MTHatchKind kind = BY_ID.get(id);
+        if (kind == null) {
+            throw new IllegalArgumentException("Unknown Thaumaturge hatch: " + id);
+        }
+        return kind;
+    }
 
     public static synchronized void registerAll() {
         if (registered) return;
         var bes = ModBlockEntitiesAccessor.modularthaumaturge$bes();
-        bes.put(VIS_INPUT.id(), MTBlockEntities.VIS_INPUT);
-        bes.put(VIS_OUTPUT.id(), MTBlockEntities.VIS_OUTPUT);
-        bes.put(FLUX_INPUT.id(), MTBlockEntities.FLUX_INPUT);
-        bes.put(FLUX_OUTPUT.id(), MTBlockEntities.FLUX_OUTPUT);
-        bes.put(ESSENTIA_INPUT.id(), MTBlockEntities.ESSENTIA_INPUT);
-        bes.put(ESSENTIA_OUTPUT.id(), MTBlockEntities.ESSENTIA_OUTPUT);
+        MTBlockEntities.BES_BY_ID.forEach(bes::putIfAbsent);
         for (MTHatchKind kind : ALL) {
             PortKinds.register(kind);
         }

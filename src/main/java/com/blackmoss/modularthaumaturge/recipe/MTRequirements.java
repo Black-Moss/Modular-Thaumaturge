@@ -6,22 +6,31 @@ import cn.howxu.mmcr.publicapi.recipe.requirement.RequirementExecution;
 import cn.howxu.mmcr.publicapi.recipe.requirement.RequirementExtension;
 import cn.howxu.mmcr.publicapi.recipe.requirement.RequirementKind;
 import cn.howxu.mmcr.publicapi.recipe.requirement.RequirementKinds;
-import cn.howxu.mmcr.util.IOType;
 import com.blackmoss.modularthaumaturge.ModularThaumaturge;
 import com.blackmoss.modularthaumaturge.common.AuraAmounts;
 import com.blackmoss.modularthaumaturge.hatch.EssentiaCapability;
 import com.blackmoss.modularthaumaturge.hatch.MTHatchKinds;
 import com.mojang.serialization.Codec;
+import com.mojang.serialization.DataResult;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.resources.Identifier;
 import org.jspecify.annotations.NonNull;
 
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 
 public final class MTRequirements {
+    private static final Codec<IoDirection> IO_CODEC = Codec.STRING.comapFlatMap(
+            value -> switch (value.toLowerCase(Locale.ROOT)) {
+                case "input" -> DataResult.success(IoDirection.INPUT);
+                case "output" -> DataResult.success(IoDirection.OUTPUT);
+                default -> DataResult.error(() -> "Unknown IO direction: " + value);
+            },
+            value -> value == IoDirection.INPUT ? "input" : "output");
+
     public static final RequirementKind<AuraPayload> VIS =
             registerAura("vis", MTHatchKinds.VIS.id(), "vis");
     public static final RequirementKind<AuraPayload> FLUX =
@@ -83,9 +92,8 @@ public final class MTRequirements {
             Identifier capabilityId,
             AuraPayload value,
             PlanningView context) {
-        IOType direction = value.io() == IoDirection.INPUT ? IOType.INPUT : IOType.OUTPUT;
         List<CapabilityAccess> caps = context.capabilities().stream()
-                .filter(cap -> cap.kindId().equals(capabilityId) && cap.directions().contains(direction))
+                .filter(cap -> cap.kindId().equals(capabilityId) && cap.directions().contains(value.io()))
                 .toList();
         if (caps.isEmpty() || value.amount() <= 0.0F)
             return context.blocked(context.failure(ModularThaumaturge.id("missing_" + path + "_hatch"),
@@ -154,10 +162,9 @@ public final class MTRequirements {
     }
 
     private static RequirementPlanSpec planEssentia(EssentiaPayload value, PlanningView context) {
-        IOType direction = value.io() == IoDirection.INPUT ? IOType.INPUT : IOType.OUTPUT;
         List<CapabilityAccess> caps = context.capabilities().stream()
                 .filter(cap -> cap.kindId().equals(MTHatchKinds.ESSENTIA.id())
-                        && cap.directions().contains(direction))
+                        && cap.directions().contains(value.io()))
                 .toList();
         if (caps.isEmpty() || value.amount() <= 0 || value.aspect().isBlank())
             return context.blocked(context.failure(ModularThaumaturge.id("missing_essentia_bus"),
@@ -189,7 +196,7 @@ public final class MTRequirements {
             float maxPerChunk) {
         public static final MapCodec<AuraPayload> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
                 Codec.FLOAT.fieldOf("amount").forGetter(AuraPayload::amount),
-                Codec.STRING.xmap(IoDirection::valueOf, IoDirection::name).fieldOf("io").forGetter(AuraPayload::io),
+                IO_CODEC.optionalFieldOf("io", IoDirection.INPUT).forGetter(AuraPayload::io),
                 Codec.INT.optionalFieldOf("chunk_range", 0).forGetter(AuraPayload::chunkRange),
                 Codec.FLOAT.optionalFieldOf("min_per_chunk", 0.0F).forGetter(AuraPayload::minPerChunk),
                 Codec.FLOAT.optionalFieldOf("max_per_chunk", 32766.0F).forGetter(AuraPayload::maxPerChunk)
@@ -200,7 +207,7 @@ public final class MTRequirements {
         public static final MapCodec<EssentiaPayload> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
                 Codec.STRING.fieldOf("aspect").forGetter(EssentiaPayload::aspect),
                 Codec.INT.fieldOf("amount").forGetter(EssentiaPayload::amount),
-                Codec.STRING.xmap(IoDirection::valueOf, IoDirection::name).fieldOf("io").forGetter(EssentiaPayload::io)
+                IO_CODEC.optionalFieldOf("io", IoDirection.INPUT).forGetter(EssentiaPayload::io)
         ).apply(instance, EssentiaPayload::new));
     }
 }

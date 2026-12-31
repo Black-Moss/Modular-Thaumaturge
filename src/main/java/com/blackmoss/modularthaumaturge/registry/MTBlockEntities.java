@@ -8,21 +8,23 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
+import java.util.Collections;
+import java.util.LinkedHashMap;
+import java.util.Map;
 import java.util.function.Supplier;
 
 public final class MTBlockEntities {
     public static final DeferredRegister<BlockEntityType<?>> REGISTER =
             DeferredRegister.create(BuiltInRegistries.BLOCK_ENTITY_TYPE, ModularThaumaturge.MODID);
+    public static final Map<String, DeferredHolder<BlockEntityType<?>, BlockEntityType<?>>> BES_BY_ID;
 
-    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<?>> VIS_INPUT = register(MTHatchKinds.VIS_INPUT);
-    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<?>> VIS_OUTPUT = register(MTHatchKinds.VIS_OUTPUT);
-    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<?>> FLUX_INPUT = register(MTHatchKinds.FLUX_INPUT);
-    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<?>> FLUX_OUTPUT = register(MTHatchKinds.FLUX_OUTPUT);
-    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<?>> ESSENTIA_INPUT = register(MTHatchKinds.ESSENTIA_INPUT);
-    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<?>> ESSENTIA_OUTPUT = register(MTHatchKinds.ESSENTIA_OUTPUT);
-
-    private static DeferredHolder<BlockEntityType<?>, BlockEntityType<?>> register(MTHatchKind kind) {
-        return REGISTER.register(kind.id(), () -> new BlockEntityType<>(kind.entityFactory(), MTBlocks.blockFor(kind.id())));
+    static {
+        Map<String, DeferredHolder<BlockEntityType<?>, BlockEntityType<?>>> map = new LinkedHashMap<>();
+        for (MTHatchKind kind : MTHatchKinds.ALL) {
+            map.put(kind.id(), REGISTER.register(kind.id(),
+                    () -> new BlockEntityType<>(kind.entityFactory(), MTBlocks.blockFor(kind.id()))));
+        }
+        BES_BY_ID = Collections.unmodifiableMap(map);
     }
 
     public static Supplier<BlockEntityType<?>> supplierFor(String id) {
@@ -30,14 +32,10 @@ public final class MTBlockEntities {
     }
 
     public static DeferredHolder<BlockEntityType<?>, BlockEntityType<?>> byId(String id) {
-        return switch (id) {
-            case "vis_input_hatch" -> VIS_INPUT;
-            case "vis_output_hatch" -> VIS_OUTPUT;
-            case "flux_input_hatch" -> FLUX_INPUT;
-            case "flux_output_hatch" -> FLUX_OUTPUT;
-            case "essentia_input_bus" -> ESSENTIA_INPUT;
-            case "essentia_output_bus" -> ESSENTIA_OUTPUT;
-            default -> throw new IllegalArgumentException("Unknown Thaumaturge hatch: " + id);
-        };
+        DeferredHolder<BlockEntityType<?>, BlockEntityType<?>> holder = BES_BY_ID.get(id);
+        if (holder == null) {
+            throw new IllegalArgumentException("Unknown Thaumaturge hatch: " + id);
+        }
+        return holder;
     }
 }

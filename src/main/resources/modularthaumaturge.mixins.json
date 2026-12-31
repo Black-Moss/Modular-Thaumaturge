@@ -4,7 +4,11 @@
   "compatibilityLevel": "JAVA_25",
   "mixins": [
     "ModBlockEntitiesAccessor",
-    "PortDefinitionRegistryMixin"
+    "PortDefinitionRegistryMixin",
+    "kubejs.KubeJSApiMixin",
+    "kubejs.MachineBuilderJSMixin",
+    "kubejs.MachineStructureBuilderJSMixin",
+    "kubejs.MachineStructureStageBuilderJSMixin"
   ],
   "client": [
     "client.RuntimeMachineModelRegistryInvoker",

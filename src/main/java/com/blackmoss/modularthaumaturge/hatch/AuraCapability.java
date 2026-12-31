@@ -85,18 +85,26 @@ public final class AuraCapability implements MachineCapability, OperationFacet {
     @Override
     public CapabilityOperation prepareOperation(CapabilityRequest request) {
         if (!(request instanceof CapabilityRequests.ValueRequest valueRequest))
-            return transaction -> failure(BuiltinFailureReasons.UNSUPPORTED_REQUEST, Map.of());
+            return _ -> failure(BuiltinFailureReasons.UNSUPPORTED_REQUEST, Map.of());
         IoDirection io = valueRequest.insert() ? IoDirection.OUTPUT : IoDirection.INPUT;
         return transaction -> apply(io, valueRequest.amount(), 0, 0.0F, MAX_PER_CHUNK, transaction)
                 ? CapabilityResult.successful()
                 : failure(io == IoDirection.OUTPUT
-                ? BuiltinFailureReasons.MISSING_OUTPUT : BuiltinFailureReasons.MISSING_INPUT, Map.of());
+                        ? BuiltinFailureReasons.MISSING_OUTPUT : BuiltinFailureReasons.MISSING_INPUT,
+                Map.of("limit", Long.toString(_port.capacity())));
     }
 
-    public boolean apply(IoDirection io, long amountMilli, int chunkRange,
-                         float minPerChunk, float maxPerChunk, @Nullable TransactionContext transaction) {
+    public boolean apply(
+            IoDirection io,
+            long amountMilli,
+            int chunkRange,
+            float minPerChunk, float maxPerChunk,
+            @Nullable TransactionContext transaction) {
         Level level = _port.getLevel();
         if (!(level instanceof ServerLevel serverLevel))
+            return false;
+
+        if (amountMilli > _port.capacity() * AuraAmounts.SCALE)
             return false;
 
         float amount = AuraAmounts.toAura(amountMilli);

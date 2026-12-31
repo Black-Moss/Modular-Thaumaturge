@@ -35,5 +35,9 @@ public abstract class MTHatchBlockEntity extends IOPortBlockEntity {
         return _snapshot;
     }
 
+    public long capacity() {
+        return _kind.capacity();
+    }
+
     public abstract MachineCapability createMachineCapability();
 }

@@ -1,6 +1,8 @@
 package com.blackmoss.modularthaumaturge.registry;
 
 import com.blackmoss.modularthaumaturge.ModularThaumaturge;
+import com.blackmoss.modularthaumaturge.hatch.MTHatchKind;
+import com.blackmoss.modularthaumaturge.hatch.MTHatchKinds;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.CreativeModeTab;
@@ -15,14 +17,11 @@ public final class MTCreativeTabs {
     public static final DeferredHolder<CreativeModeTab, CreativeModeTab> MODULARTHAUMATURGE =
             CREATIVE_TAB.register(ModularThaumaturge.MODID, () -> CreativeModeTab.builder()
                     .title(Component.translatable("item_group." + ModularThaumaturge.MODID + "." + ModularThaumaturge.MODID))
-                    .icon(() -> new ItemStack(MTBlocks.ESSENTIA_INPUT.get()))
+                    .icon(() -> new ItemStack(MTBlocks.byId(MTHatchKinds.ESSENTIA_INPUT_BASE).get()))
                     .displayItems((_, output) -> {
-                        output.accept(MTBlocks.VIS_INPUT.get());
-                        output.accept(MTBlocks.VIS_OUTPUT.get());
-                        output.accept(MTBlocks.FLUX_INPUT.get());
-                        output.accept(MTBlocks.FLUX_OUTPUT.get());
-                        output.accept(MTBlocks.ESSENTIA_INPUT.get());
-                        output.accept(MTBlocks.ESSENTIA_OUTPUT.get());
+                        for (MTHatchKind kind : MTHatchKinds.ALL) {
+                            output.accept(MTBlocks.byId(kind.id()).get());
+                        }
                     })
                     .build());
 }

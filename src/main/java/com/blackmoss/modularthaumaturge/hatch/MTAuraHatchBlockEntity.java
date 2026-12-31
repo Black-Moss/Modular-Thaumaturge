@@ -12,13 +12,7 @@ public final class MTAuraHatchBlockEntity extends MTHatchBlockEntity {
     }
 
     private static BlockEntityType<?> typeFor(MTHatchKind kind) {
-        return switch (kind.id()) {
-            case "vis_input_hatch" -> MTBlockEntities.VIS_INPUT.get();
-            case "vis_output_hatch" -> MTBlockEntities.VIS_OUTPUT.get();
-            case "flux_input_hatch" -> MTBlockEntities.FLUX_INPUT.get();
-            case "flux_output_hatch" -> MTBlockEntities.FLUX_OUTPUT.get();
-            default -> throw new IllegalArgumentException("Not an aura hatch: " + kind.id());
-        };
+        return MTBlockEntities.byId(kind.id()).get();
     }
 
     @Override
