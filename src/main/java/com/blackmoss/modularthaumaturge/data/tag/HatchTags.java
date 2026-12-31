@@ -1,7 +1,6 @@
 package com.blackmoss.modularthaumaturge.data.tag;
 
 import cn.howxu.mmcr.MMCR;
-import com.blackmoss.modularthaumaturge.ModularThaumaturge;
 import com.blackmoss.modularthaumaturge.hatch.MTHatchKind;
 import net.minecraft.resources.Identifier;
 
