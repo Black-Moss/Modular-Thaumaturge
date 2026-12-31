@@ -1,0 +1,15 @@
+{
+  "values": [
+    "modularthaumaturge:flux_input_hatch_tiny",
+    "modularthaumaturge:flux_input_hatch_small",
+    "modularthaumaturge:flux_input_hatch",
+    "modularthaumaturge:flux_input_hatch_reinforced",
+    "modularthaumaturge:flux_input_hatch_big",
+    "modularthaumaturge:flux_input_hatch_huge",
+    "modularthaumaturge:flux_input_hatch_ludicrous",
+    "modularthaumaturge:extended_flux_input_hatch_basic",
+    "modularthaumaturge:extended_flux_input_hatch_advanced",
+    "modularthaumaturge:extended_flux_input_hatch_reinforced",
+    "modularthaumaturge:extended_flux_input_hatch_ultimate"
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "values": [
+    "modularthaumaturge:essentia_output_bus_tiny",
+    "modularthaumaturge:essentia_output_bus_small",
+    "modularthaumaturge:essentia_output_bus",
+    "modularthaumaturge:essentia_output_bus_reinforced",
+    "modularthaumaturge:essentia_output_bus_big",
+    "modularthaumaturge:essentia_output_bus_huge",
+    "modularthaumaturge:essentia_output_bus_ludicrous",
+    "modularthaumaturge:essentia_output_bus_vacuum",
+    "modularthaumaturge:extended_essentia_output_bus_basic",
+    "modularthaumaturge:extended_essentia_output_bus_advanced",
+    "modularthaumaturge:extended_essentia_output_bus_reinforced",
+    "modularthaumaturge:extended_essentia_output_bus_ultimate"
+  ]
+}

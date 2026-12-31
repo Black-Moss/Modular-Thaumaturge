@@ -1,0 +1,15 @@
+{
+  "values": [
+    "modularthaumaturge:flux_output_hatch_tiny",
+    "modularthaumaturge:flux_output_hatch_small",
+    "modularthaumaturge:flux_output_hatch",
+    "modularthaumaturge:flux_output_hatch_reinforced",
+    "modularthaumaturge:flux_output_hatch_big",
+    "modularthaumaturge:flux_output_hatch_huge",
+    "modularthaumaturge:flux_output_hatch_ludicrous",
+    "modularthaumaturge:extended_flux_output_hatch_basic",
+    "modularthaumaturge:extended_flux_output_hatch_advanced",
+    "modularthaumaturge:extended_flux_output_hatch_reinforced",
+    "modularthaumaturge:extended_flux_output_hatch_ultimate"
+  ]
+}

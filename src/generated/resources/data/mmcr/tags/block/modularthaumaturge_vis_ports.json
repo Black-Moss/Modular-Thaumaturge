@@ -1,0 +1,26 @@
+{
+  "values": [
+    "modularthaumaturge:vis_input_hatch_tiny",
+    "modularthaumaturge:vis_input_hatch_small",
+    "modularthaumaturge:vis_input_hatch",
+    "modularthaumaturge:vis_input_hatch_reinforced",
+    "modularthaumaturge:vis_input_hatch_big",
+    "modularthaumaturge:vis_input_hatch_huge",
+    "modularthaumaturge:vis_input_hatch_ludicrous",
+    "modularthaumaturge:extended_vis_input_hatch_basic",
+    "modularthaumaturge:extended_vis_input_hatch_advanced",
+    "modularthaumaturge:extended_vis_input_hatch_reinforced",
+    "modularthaumaturge:extended_vis_input_hatch_ultimate",
+    "modularthaumaturge:vis_output_hatch_tiny",
+    "modularthaumaturge:vis_output_hatch_small",
+    "modularthaumaturge:vis_output_hatch",
+    "modularthaumaturge:vis_output_hatch_reinforced",
+    "modularthaumaturge:vis_output_hatch_big",
+    "modularthaumaturge:vis_output_hatch_huge",
+    "modularthaumaturge:vis_output_hatch_ludicrous",
+    "modularthaumaturge:extended_vis_output_hatch_basic",
+    "modularthaumaturge:extended_vis_output_hatch_advanced",
+    "modularthaumaturge:extended_vis_output_hatch_reinforced",
+    "modularthaumaturge:extended_vis_output_hatch_ultimate"
+  ]
+}
