@@ -38,6 +38,21 @@ repositories {
         name = "Illusive Soulworks"
         url = "https://maven.theillusivec4.top/"
     }
+
+    maven {
+        url "https://maven.latvian.dev/releases"
+        content {
+            includeGroup "dev.latvian.mods"
+            includeGroup "dev.latvian.apps"
+        }
+    }
+
+    maven {
+        url 'https://jitpack.io'
+        content {
+            includeGroup "com.github.rtyley"
+        }
+    }
 }
 
 base {
@@ -99,6 +114,9 @@ dependencies {
     // Thaumaturge
     implementation "curse.maven:thaumaturge-1628024:${thaumaturge_id}"
 
+    // KubeJS
+    api("dev.latvian.mods:kubejs-neoforge:${kubejs_version}")
+
     // JEI
     compileOnly "net.mezzdev.config:mezz_config-${minecraft_version}-config-api:${mezzconfig_version}"
     runtimeOnly "net.mezzdev.config:mezz_config-${minecraft_version}-neoforge:${mezzconfig_version}"
@@ -132,7 +150,8 @@ var generateModMetadata = tasks.register("generateModMetadata", ProcessResources
             mod_description        : mod_description,
             lazycat_version        : lazycat_version,
             mmcr_version           : mmcr_version,
-            thaumaturge_version    : thaumaturge_version
+            thaumaturge_version    : thaumaturge_version,
+            kubejs_version         : kubejs_version
     ]
     inputs.properties replaceProperties
     expand replaceProperties
