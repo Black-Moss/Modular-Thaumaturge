@@ -1,14 +1,14 @@
-package com.blackmoss.averylooongmodname;
+package com.blackmoss.modularthaumaturge;
 
-import com.blackmoss.averylooongmodname.data.ModBlockLootSubProvider;
-import com.blackmoss.averylooongmodname.data.ModModelProvider;
-import com.blackmoss.averylooongmodname.data.ModRecipeProvider;
-import com.blackmoss.averylooongmodname.data.lang.EnUsProvider;
-import com.blackmoss.averylooongmodname.data.lang.ZhCnProvider;
-import com.blackmoss.averylooongmodname.data.lang.ZhTwProvider;
-import com.blackmoss.averylooongmodname.data.tag.ModBlockTagsProvider;
-import com.blackmoss.averylooongmodname.data.tag.ModItemTagsProvider;
-import com.blackmoss.averylooongmodname.registry.ALMNBlocks;
+import com.blackmoss.modularthaumaturge.data.ModBlockLootSubProvider;
+import com.blackmoss.modularthaumaturge.data.ModModelProvider;
+import com.blackmoss.modularthaumaturge.data.ModRecipeProvider;
+import com.blackmoss.modularthaumaturge.data.lang.EnUsProvider;
+import com.blackmoss.modularthaumaturge.data.lang.ZhCnProvider;
+import com.blackmoss.modularthaumaturge.data.tag.ModBlockTagsProvider;
+import com.blackmoss.modularthaumaturge.data.tag.ModItemTagsProvider;
+import com.blackmoss.modularthaumaturge.registry.MTBlocks;
+import com.blackmoss.modularthaumaturge.registry.MTItems;
 import com.mojang.logging.LogUtils;
 import net.minecraft.data.loot.LootTableProvider;
 import net.minecraft.resources.Identifier;
@@ -24,17 +24,18 @@ import org.slf4j.Logger;
 import java.util.List;
 import java.util.Set;
 
-@EventBusSubscriber(modid = AVeryLooongModName.MODID)
-@Mod(AVeryLooongModName.MODID)
-public class AVeryLooongModName {
-    public static final String MODID = "averylooongmodname";
+@EventBusSubscriber(modid = ModularThaumaturge.MODID)
+@Mod(ModularThaumaturge.MODID)
+public class ModularThaumaturge {
+    public static final String MODID = "modularthaumaturge";
     public static final Logger LOGGER = LogUtils.getLogger();
 
-    public AVeryLooongModName(IEventBus modEventBus, ModContainer modContainer) {
-        ALMNBlocks.BLOCKS.register(modEventBus);
+    public ModularThaumaturge(IEventBus modEventBus, ModContainer modContainer) {
+        MTBlocks.BLOCKS.register(modEventBus);
+        MTItems.ITEMS.register(modEventBus);
     }
 
-    public static Identifier identifier(String path) {
+    public static Identifier id(String path) {
         return Identifier.fromNamespaceAndPath(MODID, path);
     }
 
@@ -42,7 +43,6 @@ public class AVeryLooongModName {
     public static void onGatherData(GatherDataEvent.Client event) {
         event.createProvider(EnUsProvider::new);
         event.createProvider(ZhCnProvider::new);
-        event.createProvider(ZhTwProvider::new);
 
         event.createProvider(ModRecipeProvider.Runner::new);
 
@@ -51,11 +51,11 @@ public class AVeryLooongModName {
 
         event.createProvider(ModModelProvider::new);
 
-        event.createProvider((output, lookupProvider) -> new LootTableProvider(
+        event.createProvider((output, registries) -> new LootTableProvider(
                 output,
                 Set.of(),
                 List.of(new LootTableProvider.SubProviderEntry(
                         ModBlockLootSubProvider::new, LootContextParamSets.BLOCK)),
-                lookupProvider));
+                registries));
     }
 }
