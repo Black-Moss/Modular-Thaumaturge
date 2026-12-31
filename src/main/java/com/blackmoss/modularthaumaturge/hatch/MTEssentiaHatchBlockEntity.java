@@ -6,12 +6,14 @@ import com.blackmoss.modularthaumaturge.registry.MTBlockEntities;
 import com.leclowndu93150.thaumaturge.api.aspect.AspectInstance;
 import com.leclowndu93150.thaumaturge.api.aspect.AspectList;
 import com.leclowndu93150.thaumaturge.api.aspect.IAspect;
+import com.leclowndu93150.thaumaturge.api.aspect.IAspectSource;
 import com.leclowndu93150.thaumaturge.api.essentia.EssentiaAccess;
 import com.leclowndu93150.thaumaturge.api.essentia.IEssentiaStorage;
 import com.leclowndu93150.thaumaturge.api.essentia.IEssentiaTransport;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
@@ -21,7 +23,7 @@ import net.neoforged.neoforge.transfer.transaction.TransactionContext;
 import org.jspecify.annotations.Nullable;
 
 @SuppressWarnings("deprecation")
-public final class MTEssentiaHatchBlockEntity extends MTHatchBlockEntity implements IEssentiaTransport {
+public final class MTEssentiaHatchBlockEntity extends MTHatchBlockEntity implements IEssentiaTransport, IAspectSource {
     private static final String ESSENTIA_KEY = "essentia";
     private static final int INPUT_SUCTION = 128;
     private static final int PULL_INTERVAL = 5;
@@ -91,6 +93,10 @@ public final class MTEssentiaHatchBlockEntity extends MTHatchBlockEntity impleme
     private void committed() {
         revision++;
         notifyStorageChanged();
+        if (level != null && !level.isClientSide()) {
+            BlockState state = getBlockState();
+            level.sendBlockUpdated(worldPosition, state, state, Block.UPDATE_CLIENTS);
+        }
     }
 
     @Override
@@ -200,6 +206,49 @@ public final class MTEssentiaHatchBlockEntity extends MTHatchBlockEntity impleme
     public int spaceFor(Holder<IAspect> aspect, Direction side) {
         if (!canInputFrom(side)) return 0;
         return Math.max(0, essentiaCapacity() - contents.totalAmount());
+    }
+
+    @Override
+    public AspectList getAspects() {
+        return contents;
+    }
+
+    @Override
+    public void setAspects(AspectList aspects) {
+        AspectList next = AspectList.EMPTY;
+        int remaining = essentiaCapacity();
+        for (AspectInstance entry : aspects.entries()) {
+            if (remaining <= 0) break;
+            int take = Math.min(remaining, entry.amount());
+            if (take > 0) {
+                next = next.add(entry.aspect(), take);
+                remaining -= take;
+            }
+        }
+        contents = next;
+        committed();
+    }
+
+    @Override
+    public boolean accepts(Holder<IAspect> aspect) {
+        return isInputBus();
+    }
+
+    @Override
+    public int fill(Holder<IAspect> aspect, int amount) {
+        if (amount <= 0 || !isInputBus()) return amount;
+        return amount - directInsert(aspect, amount);
+    }
+
+    @Override
+    public boolean drain(Holder<IAspect> aspect, int amount) {
+        if (amount <= 0 || !isOutputBus() || contents.amountOf(aspect) < amount) return false;
+        return directExtract(aspect, amount) == amount;
+    }
+
+    @Override
+    public boolean isBlocked() {
+        return false;
     }
 
     @Override

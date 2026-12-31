@@ -1,5 +1,6 @@
 package com.blackmoss.modularthaumaturge.recipe;
 
+import cn.howxu.mmcr.api.capability.status.BuiltinFailureReasons;
 import cn.howxu.mmcr.publicapi.recipe.IoDirection;
 import cn.howxu.mmcr.publicapi.recipe.extension.*;
 import cn.howxu.mmcr.publicapi.recipe.requirement.RequirementExecution;
@@ -20,11 +21,7 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.resources.Identifier;
 import org.jspecify.annotations.NonNull;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Locale;
-import java.util.Map;
-import java.util.Set;
+import java.util.*;
 
 public final class MTRequirements {
     private static final Identifier VIS_ID = TTIds.rl("vis");
@@ -166,7 +163,27 @@ public final class MTRequirements {
 
             @Override
             public RequirementExecution<EssentiaPayload> execution() {
-                return MTRequirements::planEssentia;
+                return new RequirementExecution<>() {
+                    @Override
+                    public RequirementPlanSpec plan(EssentiaPayload value, PlanningView context) {
+                        return planEssentia(value, context);
+                    }
+
+                    @Override
+                    public List<ResourceWakeupSpec<?>> resourceWakeups(EssentiaPayload value) {
+                        if (value.io() == IoDirection.INPUT)
+                            return List.of(new ResourceWakeupSpec<>(
+                                    Set.of(BuiltinFailureReasons.MISSING_INPUT.id(), ModularThaumaturge.id("missing_essentia_bus")),
+                                    ResourceWakeupSpec.Reason.INPUT_AVAILABLE,
+                                    EssentiaCapability.AspectResource.class,
+                                    _ -> true));
+                        return List.of(new ResourceWakeupSpec<>(
+                                Set.of(BuiltinFailureReasons.MISSING_OUTPUT.id()),
+                                ResourceWakeupSpec.Reason.OUTPUT_CAPACITY,
+                                EssentiaCapability.AspectResource.class,
+                                _ -> true));
+                    }
+                };
             }
         });
     }

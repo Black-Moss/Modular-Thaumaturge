@@ -4,6 +4,7 @@ import com.blackmoss.modularthaumaturge.ModularThaumaturge;
 import com.blackmoss.modularthaumaturge.hatch.MTEssentiaHatchBlockEntity;
 import com.blackmoss.modularthaumaturge.hatch.MTHatchKind;
 import com.blackmoss.modularthaumaturge.hatch.MTHatchKinds;
+import com.leclowndu93150.thaumaturge.api.aspect.AspectCapabilities;
 import com.leclowndu93150.thaumaturge.api.essentia.EssentiaCapabilities;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -21,6 +22,8 @@ public final class MTCapabilities {
                     (be, ignored) -> be instanceof MTEssentiaHatchBlockEntity hatch ? hatch : null);
             event.registerBlockEntity(EssentiaCapabilities.STORAGE, type,
                     (be, side) -> side != null && be instanceof MTEssentiaHatchBlockEntity hatch ? hatch.storage() : null);
+            event.registerBlockEntity(AspectCapabilities.CONTAINER, type,
+                    (be, _) -> be instanceof MTEssentiaHatchBlockEntity hatch ? hatch : null);
         }
     }
 }
