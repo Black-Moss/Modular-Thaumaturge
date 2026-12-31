@@ -1,13 +1,16 @@
-package com.blackmoss.modularthaumaturge.hatch;
+package com.blackmoss.modularthaumaturge.block;
 
 import cn.howxu.mmcr.api.capability.MachineCapability;
+import com.blackmoss.modularthaumaturge.hatch.AuraCapability;
+import com.blackmoss.modularthaumaturge.hatch.MTHatchKind;
+import com.blackmoss.modularthaumaturge.hatch.MTHatchKinds;
 import com.blackmoss.modularthaumaturge.registry.MTBlockEntities;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 
-public final class MTAuraHatchBlockEntity extends MTHatchBlockEntity {
-    public MTAuraHatchBlockEntity(BlockPos pos, BlockState state, MTHatchKind kind) {
+public final class AuraHatchBlockEntity extends HatchBlockEntity {
+    public AuraHatchBlockEntity(BlockPos pos, BlockState state, MTHatchKind kind) {
         super(typeFor(kind), pos, state, kind);
     }
 

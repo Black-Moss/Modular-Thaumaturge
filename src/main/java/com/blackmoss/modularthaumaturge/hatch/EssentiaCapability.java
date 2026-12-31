@@ -12,6 +12,8 @@ import cn.howxu.mmcr.api.capability.status.*;
 import cn.howxu.mmcr.api.capability.storage.ResourceStorage;
 import cn.howxu.mmcr.publicapi.recipe.IoDirection;
 import cn.howxu.mmcr.util.IOType;
+import com.blackmoss.modularthaumaturge.block.EssentiaHatchBlockEntity;
+import com.blackmoss.modularthaumaturge.block.HatchBlockEntity;
 import com.leclowndu93150.thaumaturge.api.aspect.AspectInstance;
 import com.leclowndu93150.thaumaturge.api.aspect.Aspects;
 import com.leclowndu93150.thaumaturge.api.aspect.IAspect;
@@ -33,12 +35,12 @@ import java.util.Map;
 import java.util.Set;
 
 public final class EssentiaCapability implements MachineCapability, OperationFacet, ResourceFacet<EssentiaCapability.AspectResource> {
-    private final MTHatchBlockEntity _port;
+    private final HatchBlockEntity _port;
     private final CapabilityType _type;
     private final CapabilityView _view;
     private final ResourceStorage<AspectResource> _storage;
 
-    public EssentiaCapability(MTHatchBlockEntity port, CapabilityType type) {
+    public EssentiaCapability(HatchBlockEntity port, CapabilityType type) {
         _port = port;
         _type = type;
         _storage = new EssentiaStorage();
@@ -60,11 +62,11 @@ public final class EssentiaCapability implements MachineCapability, OperationFac
         };
     }
 
-    private @Nullable MTEssentiaHatchBlockEntity hatch() {
-        return _port instanceof MTEssentiaHatchBlockEntity hatch ? hatch : null;
+    private @Nullable EssentiaHatchBlockEntity hatch() {
+        return _port instanceof EssentiaHatchBlockEntity hatch ? hatch : null;
     }
 
-    private static @Nullable Holder<IAspect> resolve(MTEssentiaHatchBlockEntity hatch, AspectResource resource) {
+    private static @Nullable Holder<IAspect> resolve(EssentiaHatchBlockEntity hatch, AspectResource resource) {
         Level level = hatch.getLevel();
         if (level == null) return null;
         Identifier aspectId = Identifier.tryParse(resource.tag());
@@ -159,7 +161,7 @@ public final class EssentiaCapability implements MachineCapability, OperationFac
             return false;
 
         List<IEssentiaStorage> storages = adjacentStorages(level, _port.getBlockPos());
-        MTEssentiaHatchBlockEntity hatch = hatch();
+        EssentiaHatchBlockEntity hatch = hatch();
         int remaining = amount;
         if (io == IoDirection.INPUT && hatch != null) {
             remaining -= hatch.extract(aspect, remaining, transaction);
@@ -214,7 +216,7 @@ public final class EssentiaCapability implements MachineCapability, OperationFac
 
         @Override
         public long capacity(int slot, @Nullable AspectResource resource) {
-            MTEssentiaHatchBlockEntity hatch = hatch();
+            EssentiaHatchBlockEntity hatch = hatch();
             return hatch == null ? 0L : hatch.essentiaCapacity();
         }
 
@@ -226,7 +228,7 @@ public final class EssentiaCapability implements MachineCapability, OperationFac
         @Override
         public long insert(int slot, AspectResource resource, long amount, TransactionContext transaction) {
             if (amount <= 0L) return 0L;
-            MTEssentiaHatchBlockEntity hatch = hatch();
+            EssentiaHatchBlockEntity hatch = hatch();
             if (hatch == null) return 0L;
             Holder<IAspect> aspect = resolve(hatch, resource);
             return aspect == null ? 0L : hatch.insert(aspect, toIntAmount(amount), transaction);
@@ -235,14 +237,14 @@ public final class EssentiaCapability implements MachineCapability, OperationFac
         @Override
         public long extract(int slot, AspectResource resource, long amount, TransactionContext transaction) {
             if (amount <= 0L) return 0L;
-            MTEssentiaHatchBlockEntity hatch = hatch();
+            EssentiaHatchBlockEntity hatch = hatch();
             if (hatch == null) return 0L;
             Holder<IAspect> aspect = resolve(hatch, resource);
             return aspect == null ? 0L : hatch.extract(aspect, toIntAmount(amount), transaction);
         }
 
         private List<AspectInstance> entries() {
-            MTEssentiaHatchBlockEntity hatch = hatch();
+            EssentiaHatchBlockEntity hatch = hatch();
             return hatch == null ? List.of() : hatch.storage().contents().entries();
         }
 

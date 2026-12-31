@@ -11,6 +11,7 @@ import cn.howxu.mmcr.internal.port.PortFamilyDescriptor;
 import cn.howxu.mmcr.util.IOType;
 import cn.howxu.mmcr.util.ReadableNumber;
 import com.blackmoss.modularthaumaturge.ModularThaumaturge;
+import com.blackmoss.modularthaumaturge.block.HatchBlockEntity;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -58,7 +59,7 @@ public final class MTHatchKind implements IOPortKind {
                 capabilityType,
                 CapabilityDirections.of(ioType),
                 context -> {
-                    if (!(context.host() instanceof MTHatchBlockEntity port)) {
+                    if (!(context.host() instanceof HatchBlockEntity port)) {
                         throw new IllegalStateException("Expected an MTHatchBlockEntity host");
                     }
                     return port.createMachineCapability();

@@ -5,6 +5,8 @@ import cn.howxu.mmcr.api.port.MachinePort;
 import cn.howxu.mmcr.registry.PortKinds;
 import cn.howxu.mmcr.util.IOType;
 import com.blackmoss.modularthaumaturge.ModularThaumaturge;
+import com.blackmoss.modularthaumaturge.block.AuraHatchBlockEntity;
+import com.blackmoss.modularthaumaturge.block.EssentiaHatchBlockEntity;
 import com.blackmoss.modularthaumaturge.mixin.ModBlockEntitiesAccessor;
 import com.blackmoss.modularthaumaturge.registry.MTBlockEntities;
 import net.minecraft.core.BlockPos;
@@ -112,11 +114,11 @@ public final class MTHatchKinds {
     }
 
     private static BlockEntity createAuraEntity(BlockPos pos, BlockState state) {
-        return new MTAuraHatchBlockEntity(pos, state, kindFor(state));
+        return new AuraHatchBlockEntity(pos, state, kindFor(state));
     }
 
     private static BlockEntity createEssentiaEntity(BlockPos pos, BlockState state) {
-        return new MTEssentiaHatchBlockEntity(pos, state, kindFor(state));
+        return new EssentiaHatchBlockEntity(pos, state, kindFor(state));
     }
 
     private static MTHatchKind kindFor(BlockState state) {

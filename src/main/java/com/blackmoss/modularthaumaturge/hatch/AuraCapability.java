@@ -9,6 +9,7 @@ import cn.howxu.mmcr.api.capability.plan.CapabilityRequests;
 import cn.howxu.mmcr.api.capability.plan.CapabilityResult;
 import cn.howxu.mmcr.api.capability.status.*;
 import cn.howxu.mmcr.publicapi.recipe.IoDirection;
+import com.blackmoss.modularthaumaturge.block.HatchBlockEntity;
 import com.blackmoss.modularthaumaturge.common.AuraAmounts;
 import com.leclowndu93150.thaumaturge.api.aura.AuraHelper;
 import net.minecraft.core.BlockPos;
@@ -22,12 +23,12 @@ import java.util.*;
 public final class AuraCapability implements MachineCapability, OperationFacet {
     public static final float MAX_PER_CHUNK = 32766.0F;
 
-    private final MTHatchBlockEntity _port;
+    private final HatchBlockEntity _port;
     private final CapabilityType _type;
     private final boolean _vis;
     private final CapabilityView _view;
 
-    public AuraCapability(MTHatchBlockEntity port, CapabilityType type, boolean vis) {
+    public AuraCapability(HatchBlockEntity port, CapabilityType type, boolean vis) {
         _port = port;
         _type = type;
         _vis = vis;

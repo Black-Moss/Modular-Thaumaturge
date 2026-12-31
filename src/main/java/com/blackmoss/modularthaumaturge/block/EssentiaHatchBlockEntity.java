@@ -1,7 +1,9 @@
-package com.blackmoss.modularthaumaturge.hatch;
+package com.blackmoss.modularthaumaturge.block;
 
 import cn.howxu.mmcr.api.capability.MachineCapability;
 import cn.howxu.mmcr.util.IOType;
+import com.blackmoss.modularthaumaturge.hatch.EssentiaCapability;
+import com.blackmoss.modularthaumaturge.hatch.MTHatchKind;
 import com.blackmoss.modularthaumaturge.registry.MTBlockEntities;
 import com.leclowndu93150.thaumaturge.api.aspect.AspectInstance;
 import com.leclowndu93150.thaumaturge.api.aspect.AspectList;
@@ -23,7 +25,7 @@ import net.neoforged.neoforge.transfer.transaction.TransactionContext;
 import org.jspecify.annotations.Nullable;
 
 @SuppressWarnings("deprecation")
-public final class MTEssentiaHatchBlockEntity extends MTHatchBlockEntity implements IEssentiaTransport, IAspectSource {
+public final class EssentiaHatchBlockEntity extends HatchBlockEntity implements IEssentiaTransport, IAspectSource {
     private static final String ESSENTIA_KEY = "essentia";
     private static final int INPUT_SUCTION = 128;
     private static final int PULL_INTERVAL = 5;
@@ -35,7 +37,7 @@ public final class MTEssentiaHatchBlockEntity extends MTHatchBlockEntity impleme
     private long revision;
     private int pullTicks;
 
-    public MTEssentiaHatchBlockEntity(BlockPos pos, BlockState state, MTHatchKind kind) {
+    public EssentiaHatchBlockEntity(BlockPos pos, BlockState state, MTHatchKind kind) {
         super(typeFor(kind), pos, state, kind);
     }
 
@@ -289,12 +291,12 @@ public final class MTEssentiaHatchBlockEntity extends MTHatchBlockEntity impleme
 
         @Override
         public int insert(Holder<IAspect> aspect, int amount, TransactionContext transaction) {
-            return isInputBus() ? MTEssentiaHatchBlockEntity.this.insert(aspect, amount, transaction) : 0;
+            return isInputBus() ? EssentiaHatchBlockEntity.this.insert(aspect, amount, transaction) : 0;
         }
 
         @Override
         public int extract(Holder<IAspect> aspect, int amount, TransactionContext transaction) {
-            return isOutputBus() ? MTEssentiaHatchBlockEntity.this.extract(aspect, amount, transaction) : 0;
+            return isOutputBus() ? EssentiaHatchBlockEntity.this.extract(aspect, amount, transaction) : 0;
         }
 
         @Override

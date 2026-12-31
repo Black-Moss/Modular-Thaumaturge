@@ -1,7 +1,7 @@
 package com.blackmoss.modularthaumaturge.registry;
 
 import com.blackmoss.modularthaumaturge.ModularThaumaturge;
-import com.blackmoss.modularthaumaturge.hatch.MTEssentiaHatchBlockEntity;
+import com.blackmoss.modularthaumaturge.block.EssentiaHatchBlockEntity;
 import com.blackmoss.modularthaumaturge.hatch.MTHatchKind;
 import com.blackmoss.modularthaumaturge.hatch.MTHatchKinds;
 import com.leclowndu93150.thaumaturge.api.aspect.AspectCapabilities;
@@ -19,11 +19,11 @@ public final class MTCapabilities {
             if (!MTHatchKinds.ESSENTIA.equals(kind.capabilityType())) continue;
             BlockEntityType<?> type = MTBlockEntities.byId(kind.id()).get();
             event.registerBlockEntity(EssentiaCapabilities.TRANSPORT, type,
-                    (be, ignored) -> be instanceof MTEssentiaHatchBlockEntity hatch ? hatch : null);
+                    (be, ignored) -> be instanceof EssentiaHatchBlockEntity hatch ? hatch : null);
             event.registerBlockEntity(EssentiaCapabilities.STORAGE, type,
-                    (be, side) -> side != null && be instanceof MTEssentiaHatchBlockEntity hatch ? hatch.storage() : null);
+                    (be, side) -> side != null && be instanceof EssentiaHatchBlockEntity hatch ? hatch.storage() : null);
             event.registerBlockEntity(AspectCapabilities.CONTAINER, type,
-                    (be, _) -> be instanceof MTEssentiaHatchBlockEntity hatch ? hatch : null);
+                    (be, _) -> be instanceof EssentiaHatchBlockEntity hatch ? hatch : null);
         }
     }
 }
