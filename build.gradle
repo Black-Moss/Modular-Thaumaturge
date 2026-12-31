@@ -117,9 +117,6 @@ dependencies {
     // KubeJS
     api("dev.latvian.mods:kubejs-neoforge:${kubejs_version}")
 
-    // KubeJS Thaumaturge
-    implementation "curse.maven:kubejs-thaumaturge-1632302:${kubejs_thaumaturge_id}"
-
     // JEI
     compileOnly "net.mezzdev.config:mezz_config-${minecraft_version}-config-api:${mezzconfig_version}"
     runtimeOnly "net.mezzdev.config:mezz_config-${minecraft_version}-neoforge:${mezzconfig_version}"
@@ -154,8 +151,7 @@ var generateModMetadata = tasks.register("generateModMetadata", ProcessResources
             lazycat_version           : lazycat_version,
             mmcr_version              : mmcr_version,
             thaumaturge_version       : thaumaturge_version,
-            kubejs_version            : kubejs_version,
-            kubejs_thaumaturge_version: kubejs_thaumaturge_version
+            kubejs_version            : kubejs_version
     ]
     inputs.properties replaceProperties
     expand replaceProperties

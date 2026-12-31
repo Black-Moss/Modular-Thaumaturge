@@ -54,10 +54,3 @@ type = "required"
 versionRange = "[${kubejs_version},)"
 ordering = "AFTER"
 side = "BOTH"
-
-[[dependencies.${ mod_id }]]
-modId = "kubejs_thaumaturge"
-type = "required"
-versionRange = "[${kubejs_thaumaturge_version},)"
-ordering = "AFTER"
-side = "BOTH"

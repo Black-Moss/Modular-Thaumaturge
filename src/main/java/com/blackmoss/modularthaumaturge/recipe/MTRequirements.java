@@ -10,6 +10,8 @@ import com.blackmoss.modularthaumaturge.ModularThaumaturge;
 import com.blackmoss.modularthaumaturge.common.AuraAmounts;
 import com.blackmoss.modularthaumaturge.hatch.EssentiaCapability;
 import com.blackmoss.modularthaumaturge.hatch.MTHatchKinds;
+import com.leclowndu93150.thaumaturge.api.aspect.AspectInstance;
+import com.leclowndu93150.thaumaturge.api.aspect.AspectList;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
 import com.mojang.serialization.MapCodec;
@@ -17,12 +19,15 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.resources.Identifier;
 import org.jspecify.annotations.NonNull;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 
 public final class MTRequirements {
+    private static final Identifier ESSENTIA_ID = Identifier.fromNamespaceAndPath("thaumaturge", "essentia");
+
     private static final Codec<IoDirection> IO_CODEC = Codec.STRING.comapFlatMap(
             value -> switch (value.toLowerCase(Locale.ROOT)) {
                 case "input" -> DataResult.success(IoDirection.INPUT);
@@ -120,7 +125,7 @@ public final class MTRequirements {
         return RequirementKinds.register(new RequirementExtension<>() {
             @Override
             public Identifier id() {
-                return ModularThaumaturge.id("essentia");
+                return ESSENTIA_ID;
             }
 
             @Override
@@ -145,13 +150,13 @@ public final class MTRequirements {
 
             @Override
             public EssentiaPayload copy(EssentiaPayload value) {
-                return new EssentiaPayload(value.aspect(), value.amount(), value.io());
+                return new EssentiaPayload(value.aspects(), value.io());
             }
 
             @Override
             public TypePresentation presentation() {
-                return new TypePresentation("requirement." + ModularThaumaturge.id("essentia"),
-                        "requirement." + ModularThaumaturge.id("essentia") + ".description");
+                return new TypePresentation("requirement." + ESSENTIA_ID,
+                        "requirement." + ESSENTIA_ID + ".description");
             }
 
             @Override
@@ -166,9 +171,9 @@ public final class MTRequirements {
                 .filter(cap -> cap.kindId().equals(MTHatchKinds.ESSENTIA.id())
                         && cap.directions().contains(value.io()))
                 .toList();
-        if (caps.isEmpty() || value.amount() <= 0 || value.aspect().isBlank())
+        if (caps.isEmpty() || value.aspects().isEmpty())
             return context.blocked(context.failure(ModularThaumaturge.id("missing_essentia_bus"),
-                    ModularThaumaturge.id("essentia"), Map.of("reason", "missing_hatch")));
+                    ESSENTIA_ID, Map.of("reason", "missing_hatch")));
 
         OperationPlanner planner = getPlanner(value, caps);
         return context.deferred(context.requestedParallelism(), planner, null);
@@ -179,11 +184,15 @@ public final class MTRequirements {
         boolean insert = value.io() == IoDirection.OUTPUT;
 
         return (parallelism, _) -> {
-            if (value.amount() <= 0) return new OperationBatch(List.of(), null);
-            ResourceAction<EssentiaCapability.AspectResource> action = new ResourceAction<>(
-                    0, new EssentiaCapability.AspectResource(value.aspect()),
-                    Math.multiplyExact(parallelism, value.amount()), insert);
-            RecipeOperation operation = cap.prepareResources(value.io(), parallelism, List.of(action));
+            if (value.aspects().isEmpty()) return new OperationBatch(List.of(), null);
+            List<ResourceAction<EssentiaCapability.AspectResource>> actions = new ArrayList<>();
+            for (AspectInstance entry : value.aspects().entries()) {
+                String aspectId = entry.aspect().unwrapKey().map(key -> key.identifier().toString()).orElse(null);
+                if (aspectId == null) return new OperationBatch(List.of(), null);
+                actions.add(new ResourceAction<>(0, new EssentiaCapability.AspectResource(aspectId),
+                        Math.multiplyExact(parallelism, entry.amount()), insert));
+            }
+            RecipeOperation operation = cap.prepareResources(value.io(), parallelism, actions);
             return new OperationBatch(List.of(operation), null);
         };
     }
@@ -203,10 +212,9 @@ public final class MTRequirements {
         ).apply(instance, AuraPayload::new));
     }
 
-    public record EssentiaPayload(String aspect, int amount, IoDirection io) {
+    public record EssentiaPayload(AspectList aspects, IoDirection io) {
         public static final MapCodec<EssentiaPayload> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
-                Codec.STRING.fieldOf("aspect").forGetter(EssentiaPayload::aspect),
-                Codec.INT.fieldOf("amount").forGetter(EssentiaPayload::amount),
+                AspectList.CODEC.fieldOf("aspects").forGetter(EssentiaPayload::aspects),
                 IO_CODEC.optionalFieldOf("io", IoDirection.INPUT).forGetter(EssentiaPayload::io)
         ).apply(instance, EssentiaPayload::new));
     }

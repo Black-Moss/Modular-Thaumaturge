@@ -28,8 +28,8 @@ public class ZhCnProvider extends LazyCatLanguageProvider {
         add("requirement.modularthaumaturge:vis.description", "消耗或产生附近区块中的灵气。");
         add("requirement.modularthaumaturge:flux", "咒波");
         add("requirement.modularthaumaturge:flux.description", "净化或污染附近区块中的咒波。");
-        add("requirement.modularthaumaturge:essentia", "源质");
-        add("requirement.modularthaumaturge:essentia.description", "与相邻的源质容器交换源质。");
+        add("requirement.thaumaturge:essentia", "源质");
+        add("requirement.thaumaturge:essentia.description", "与相邻的源质容器交换源质。");
 
         add("gui.mmcr.controller.failure.modularthaumaturge:missing_vis_hatch", "没有找到灵气仓");
         add("gui.mmcr.controller.failure.modularthaumaturge:missing_flux_hatch", "没有找到咒波仓");

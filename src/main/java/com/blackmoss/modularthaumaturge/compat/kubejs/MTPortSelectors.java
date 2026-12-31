@@ -1,7 +1,7 @@
 package com.blackmoss.modularthaumaturge.compat.kubejs;
 
 import cn.howxu.mmcr.api.capability.CapabilityType;
-import cn.howxu.mmcr.api.machine.definition.BlockPredicate;
+import cn.howxu.mmcr.api.machine.BlockPredicate;
 import cn.howxu.mmcr.util.IOType;
 import com.blackmoss.modularthaumaturge.hatch.MTHatchKinds;
 import com.blackmoss.modularthaumaturge.registry.MTBlocks;
@@ -12,9 +12,9 @@ public final class MTPortSelectors {
     public static BlockPredicate anyOf(CapabilityType capabilityType, IOType ioType) {
         List<BlockPredicate> predicates = MTHatchKinds.ALL.stream()
                 .filter(kind -> kind.capabilityType().equals(capabilityType) && kind.ioType() == ioType)
-                .map(kind -> BlockPredicate.deferredBlock(MTBlocks.byId(kind.id())))
+                .map(kind -> (BlockPredicate) new BlockPredicate.DeferredBlock(MTBlocks.byId(kind.id())))
                 .toList();
-        return BlockPredicate.anyOf(predicates);
+        return new BlockPredicate.AnyOf(predicates);
     }
 
     public static BlockPredicate anyOfEssentiaInput() {
@@ -26,7 +26,7 @@ public final class MTPortSelectors {
     }
 
     public static BlockPredicate anyOfEssentiaPorts() {
-        return BlockPredicate.anyOf(List.of(anyOfEssentiaInput(), anyOfEssentiaOutput()));
+        return new BlockPredicate.AnyOf(List.of(anyOfEssentiaInput(), anyOfEssentiaOutput()));
     }
 
     public static BlockPredicate anyOfVisInput() {
@@ -38,7 +38,7 @@ public final class MTPortSelectors {
     }
 
     public static BlockPredicate anyOfVisPorts() {
-        return BlockPredicate.anyOf(List.of(anyOfVisInput(), anyOfVisOutput()));
+        return new BlockPredicate.AnyOf(List.of(anyOfVisInput(), anyOfVisOutput()));
     }
 
     public static BlockPredicate anyOfFluxInput() {
@@ -50,6 +50,6 @@ public final class MTPortSelectors {
     }
 
     public static BlockPredicate anyOfFluxPorts() {
-        return BlockPredicate.anyOf(List.of(anyOfFluxInput(), anyOfFluxOutput()));
+        return new BlockPredicate.AnyOf(List.of(anyOfFluxInput(), anyOfFluxOutput()));
     }
 }

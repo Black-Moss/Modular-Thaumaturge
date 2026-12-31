@@ -1,6 +1,6 @@
 package com.blackmoss.modularthaumaturge.compat.kubejs;
 
-import cn.howxu.mmcr.api.machine.definition.BlockPredicate;
+import cn.howxu.mmcr.api.machine.BlockPredicate;
 
 public interface MTPortSelectorsJS {
     default BlockPredicate anyOfEssentiaInput() {

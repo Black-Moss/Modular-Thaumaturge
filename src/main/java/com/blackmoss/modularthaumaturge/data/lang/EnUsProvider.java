@@ -28,8 +28,8 @@ public class EnUsProvider extends LazyCatLanguageProvider {
         add("requirement.modularthaumaturge:vis.description", "Consume or produce vis in nearby chunks.");
         add("requirement.modularthaumaturge:flux", "Flux");
         add("requirement.modularthaumaturge:flux.description", "Scrub or pollute flux in nearby chunks.");
-        add("requirement.modularthaumaturge:essentia", "Essentia");
-        add("requirement.modularthaumaturge:essentia.description", "Transfer essentia with adjacent storage.");
+        add("requirement.thaumaturge:essentia", "Essentia");
+        add("requirement.thaumaturge:essentia.description", "Transfer essentia with adjacent storage.");
 
         add("gui.mmcr.controller.failure.modularthaumaturge:missing_vis_hatch", "No vis hatch found");
         add("gui.mmcr.controller.failure.modularthaumaturge:missing_flux_hatch", "No flux hatch found");
