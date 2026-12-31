@@ -21,5 +21,8 @@ public class ModBlockLootSubProvider extends BlockLootSubProvider {
 
     @Override
     protected void generate() {
+        for (var holder : MTBlocks.BLOCKS.getEntries()) {
+            dropSelf(holder.value());
+        }
     }
 }

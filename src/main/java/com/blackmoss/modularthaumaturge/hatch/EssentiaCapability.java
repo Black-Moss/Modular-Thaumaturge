@@ -1,0 +1,142 @@
+package com.blackmoss.modularthaumaturge.hatch;
+
+import cn.howxu.mmcr.MMCR;
+import cn.howxu.mmcr.api.capability.*;
+import cn.howxu.mmcr.api.capability.facet.CapabilityFacet;
+import cn.howxu.mmcr.api.capability.facet.OperationFacet;
+import cn.howxu.mmcr.api.capability.plan.CapabilityOperation;
+import cn.howxu.mmcr.api.capability.plan.CapabilityRequests;
+import cn.howxu.mmcr.api.capability.plan.CapabilityResult;
+import cn.howxu.mmcr.api.capability.status.*;
+import cn.howxu.mmcr.publicapi.recipe.IoDirection;
+import com.leclowndu93150.thaumaturge.api.aspect.Aspects;
+import com.leclowndu93150.thaumaturge.api.aspect.IAspect;
+import com.leclowndu93150.thaumaturge.api.essentia.EssentiaCapabilities;
+import com.leclowndu93150.thaumaturge.api.essentia.IEssentiaStorage;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.Holder;
+import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.level.Level;
+import net.neoforged.neoforge.transfer.transaction.TransactionContext;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+
+public final class EssentiaCapability implements MachineCapability, OperationFacet {
+    private final MTHatchBlockEntity _port;
+    private final CapabilityType _type;
+    private final CapabilityView _view;
+    public EssentiaCapability(MTHatchBlockEntity port, CapabilityType type) {
+        _port = port;
+        _type = type;
+        _view = new CapabilityView() {
+            @Override
+            public CapabilityType type() {
+                return _type;
+            }
+
+            @Override
+            public CapabilityDirections directions() {
+                return CapabilityDirections.of(_port.ioType());
+            }
+
+            @Override
+            public Set<Class<? extends CapabilityFacet>> facets() {
+                return Set.of(OperationFacet.class);
+            }
+        };
+    }
+
+    private static List<IEssentiaStorage> adjacentStorages(Level level, BlockPos pos) {
+        List<IEssentiaStorage> result = new ArrayList<>();
+        for (Direction side : Direction.values()) {
+            IEssentiaStorage storage = level.getCapability(
+                    EssentiaCapabilities.STORAGE, pos.relative(side), side.getOpposite());
+            if (storage != null)
+                result.add(storage);
+        }
+        return result;
+    }
+
+    @Override
+    public CapabilityType type() {
+        return _type;
+    }
+
+    @Override
+    public CapabilityDirections directions() {
+        return CapabilityDirections.of(_port.ioType());
+    }
+
+    @Override
+    public CapabilityView view() {
+        return _view;
+    }
+
+    @Override
+    public CapabilityOperation prepare(CapabilityRequest request) {
+        return prepareOperation(request);
+    }
+
+    @Override
+    public CapabilityOperation prepareOperation(CapabilityRequest request) {
+        if (!(request instanceof CapabilityRequests.ResourceRequest<?> resourceRequest))
+            return transaction -> failure(BuiltinFailureReasons.UNSUPPORTED_REQUEST, Map.of());
+        boolean output = request.ioType() == cn.howxu.mmcr.util.IOType.OUTPUT;
+        return transaction -> {
+            for (CapabilityRequests.ResourceAction<?> action : resourceRequest.actions()) {
+                if (!(action.resource() instanceof AspectResource(String tag)))
+                    return failure(BuiltinFailureReasons.WRONG_RESOURCE_TYPE, Map.of());
+                boolean done = apply(output ? IoDirection.OUTPUT : IoDirection.INPUT,
+                        tag, Math.toIntExact(action.amount()), transaction);
+                if (!done)
+                    return failure(output
+                            ? BuiltinFailureReasons.MISSING_OUTPUT : BuiltinFailureReasons.MISSING_INPUT, Map.of());
+            }
+            return CapabilityResult.successful();
+        };
+    }
+
+    public boolean apply(
+            IoDirection io,
+            String aspectTag,
+            int amount,
+            TransactionContext transaction) {
+        Level level = _port.getLevel();
+        if (level == null || amount <= 0)
+            return false;
+
+        Identifier aspectId = Identifier.tryParse(aspectTag);
+        Holder<IAspect> aspect = aspectId == null ? null
+                : Aspects.resolve(level, ResourceKey.create(IAspect.REGISTRY_KEY, aspectId));
+        if (aspect == null)
+            return false;
+
+        List<IEssentiaStorage> storages = adjacentStorages(level, _port.getBlockPos());
+        int remaining = amount;
+        for (IEssentiaStorage storage : storages) {
+            if (remaining <= 0) break;
+            int moved = io == IoDirection.INPUT
+                    ? storage.extract(aspect, remaining, transaction)
+                    : storage.insert(aspect, remaining, transaction);
+            remaining -= moved;
+        }
+        return remaining <= 0;
+    }
+
+    private CapabilityResult failure(FailureReason reason, Map<String, String> details) {
+        FailureOccurrence occurrence = FailureOccurrence.at(reason, _type.id(), FailurePhase.CAPABILITY_COMMIT,
+                null, null, details);
+        return CapabilityResult.failure(ExecutionStatus.blocked(
+                reason == BuiltinFailureReasons.MISSING_OUTPUT ? MMCR.id("essentia_output_blocked")
+                        : MMCR.id("essentia_input_missing"),
+                _type.id(), occurrence));
+    }
+
+    public record AspectResource(String tag) {
+    }
+}

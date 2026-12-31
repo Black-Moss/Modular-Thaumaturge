@@ -7,7 +7,10 @@ import com.blackmoss.modularthaumaturge.data.lang.EnUsProvider;
 import com.blackmoss.modularthaumaturge.data.lang.ZhCnProvider;
 import com.blackmoss.modularthaumaturge.data.tag.ModBlockTagsProvider;
 import com.blackmoss.modularthaumaturge.data.tag.ModItemTagsProvider;
+import com.blackmoss.modularthaumaturge.recipe.MTRequirements;
+import com.blackmoss.modularthaumaturge.registry.MTBlockEntities;
 import com.blackmoss.modularthaumaturge.registry.MTBlocks;
+import com.blackmoss.modularthaumaturge.registry.MTCreativeTabs;
 import com.blackmoss.modularthaumaturge.registry.MTItems;
 import com.mojang.logging.LogUtils;
 import net.minecraft.data.loot.LootTableProvider;
@@ -32,7 +35,14 @@ public class ModularThaumaturge {
 
     public ModularThaumaturge(IEventBus modEventBus, ModContainer modContainer) {
         MTBlocks.BLOCKS.register(modEventBus);
+        MTBlockEntities.REGISTER.register(modEventBus);
         MTItems.ITEMS.register(modEventBus);
+        MTCreativeTabs.CREATIVE_TAB.register(modEventBus);
+
+        LOGGER.info("Registered Thaumaturge requirements: {}, {}, {}",
+                MTRequirements.VIS.id(),
+                MTRequirements.FLUX.id(),
+                MTRequirements.ESSENTIA.id());
     }
 
     public static Identifier id(String path) {

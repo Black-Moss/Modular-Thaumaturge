@@ -1,0 +1,206 @@
+package com.blackmoss.modularthaumaturge.recipe;
+
+import cn.howxu.mmcr.publicapi.recipe.IoDirection;
+import cn.howxu.mmcr.publicapi.recipe.extension.*;
+import cn.howxu.mmcr.publicapi.recipe.requirement.RequirementExecution;
+import cn.howxu.mmcr.publicapi.recipe.requirement.RequirementExtension;
+import cn.howxu.mmcr.publicapi.recipe.requirement.RequirementKind;
+import cn.howxu.mmcr.publicapi.recipe.requirement.RequirementKinds;
+import cn.howxu.mmcr.util.IOType;
+import com.blackmoss.modularthaumaturge.ModularThaumaturge;
+import com.blackmoss.modularthaumaturge.common.AuraAmounts;
+import com.blackmoss.modularthaumaturge.hatch.EssentiaCapability;
+import com.blackmoss.modularthaumaturge.hatch.MTHatchKinds;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.MapCodec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+import net.minecraft.resources.Identifier;
+import org.jspecify.annotations.NonNull;
+
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+
+public final class MTRequirements {
+    public static final RequirementKind<AuraPayload> VIS =
+            registerAura("vis", MTHatchKinds.VIS.id(), "vis");
+    public static final RequirementKind<AuraPayload> FLUX =
+            registerAura("flux", MTHatchKinds.FLUX.id(), "flux");
+    public static final RequirementKind<EssentiaPayload> ESSENTIA = registerEssentia();
+
+    private static RequirementKind<AuraPayload> registerAura(
+            String path,
+            Identifier capabilityId,
+            String tag) {
+        return RequirementKinds.register(new RequirementExtension<>() {
+            @Override
+            public Identifier id() {
+                return ModularThaumaturge.id(path);
+            }
+
+            @Override
+            public Set<Identifier> capabilityIds() {
+                return Set.of(capabilityId);
+            }
+
+            @Override
+            public MapCodec<AuraPayload> codec() {
+                return AuraPayload.CODEC;
+            }
+
+            @Override
+            public IoDirection io(AuraPayload value) {
+                return value.io();
+            }
+
+            @Override
+            public List<String> tags(AuraPayload value) {
+                return List.of(tag);
+            }
+
+            @Override
+            public AuraPayload copy(AuraPayload value) {
+                return new AuraPayload(value.amount(), value.io(), value.chunkRange(),
+                        value.minPerChunk(), value.maxPerChunk());
+            }
+
+            @Override
+            public TypePresentation presentation() {
+                return new TypePresentation(
+                        "requirement." + ModularThaumaturge.id(path),
+                        "requirement." + ModularThaumaturge.id(path) + ".description");
+            }
+
+            @Override
+            public RequirementExecution<AuraPayload> execution() {
+                return (value, context) -> planAura(path, capabilityId, value, context);
+            }
+        });
+    }
+
+    private static RequirementPlanSpec planAura(
+            String path,
+            Identifier capabilityId,
+            AuraPayload value,
+            PlanningView context) {
+        IOType direction = value.io() == IoDirection.INPUT ? IOType.INPUT : IOType.OUTPUT;
+        List<CapabilityAccess> caps = context.capabilities().stream()
+                .filter(cap -> cap.kindId().equals(capabilityId) && cap.directions().contains(direction))
+                .toList();
+        if (caps.isEmpty() || value.amount() <= 0.0F)
+            return context.blocked(context.failure(ModularThaumaturge.id("missing_" + path + "_hatch"),
+                    ModularThaumaturge.id(path), Map.of("reason", "missing_hatch")));
+
+        OperationPlanner planner = getPlanner(value, caps);
+        return context.deferred(context.requestedParallelism(), planner, null);
+    }
+
+    private static @NonNull OperationPlanner getPlanner(AuraPayload value, List<CapabilityAccess> caps) {
+        long amountMilli = AuraAmounts.toMilli(value.amount());
+        CapabilityAccess cap = caps.getFirst();
+        boolean insert = value.io() == IoDirection.OUTPUT;
+
+        return (parallelism, _) -> {
+            if (amountMilli <= 0L) return new OperationBatch(List.of(), null);
+            RecipeOperation operation = cap.prepareValue(value.io(), parallelism,
+                    Math.multiplyExact(parallelism, amountMilli), insert);
+            return new OperationBatch(List.of(operation), null);
+        };
+    }
+
+    private static RequirementKind<EssentiaPayload> registerEssentia() {
+        return RequirementKinds.register(new RequirementExtension<>() {
+            @Override
+            public Identifier id() {
+                return ModularThaumaturge.id("essentia");
+            }
+
+            @Override
+            public Set<Identifier> capabilityIds() {
+                return Set.of(MTHatchKinds.ESSENTIA.id());
+            }
+
+            @Override
+            public MapCodec<EssentiaPayload> codec() {
+                return EssentiaPayload.CODEC;
+            }
+
+            @Override
+            public IoDirection io(EssentiaPayload value) {
+                return value.io();
+            }
+
+            @Override
+            public List<String> tags(EssentiaPayload value) {
+                return List.of("essentia");
+            }
+
+            @Override
+            public EssentiaPayload copy(EssentiaPayload value) {
+                return new EssentiaPayload(value.aspect(), value.amount(), value.io());
+            }
+
+            @Override
+            public TypePresentation presentation() {
+                return new TypePresentation("requirement." + ModularThaumaturge.id("essentia"),
+                        "requirement." + ModularThaumaturge.id("essentia") + ".description");
+            }
+
+            @Override
+            public RequirementExecution<EssentiaPayload> execution() {
+                return MTRequirements::planEssentia;
+            }
+        });
+    }
+
+    private static RequirementPlanSpec planEssentia(EssentiaPayload value, PlanningView context) {
+        IOType direction = value.io() == IoDirection.INPUT ? IOType.INPUT : IOType.OUTPUT;
+        List<CapabilityAccess> caps = context.capabilities().stream()
+                .filter(cap -> cap.kindId().equals(MTHatchKinds.ESSENTIA.id())
+                        && cap.directions().contains(direction))
+                .toList();
+        if (caps.isEmpty() || value.amount() <= 0 || value.aspect().isBlank())
+            return context.blocked(context.failure(ModularThaumaturge.id("missing_essentia_bus"),
+                    ModularThaumaturge.id("essentia"), Map.of("reason", "missing_hatch")));
+
+        OperationPlanner planner = getPlanner(value, caps);
+        return context.deferred(context.requestedParallelism(), planner, null);
+    }
+
+    private static @NonNull OperationPlanner getPlanner(EssentiaPayload value, List<CapabilityAccess> caps) {
+        CapabilityAccess cap = caps.getFirst();
+        boolean insert = value.io() == IoDirection.OUTPUT;
+
+        return (parallelism, _) -> {
+            if (value.amount() <= 0) return new OperationBatch(List.of(), null);
+            ResourceAction<EssentiaCapability.AspectResource> action = new ResourceAction<>(
+                    0, new EssentiaCapability.AspectResource(value.aspect()),
+                    Math.multiplyExact(parallelism, value.amount()), insert);
+            RecipeOperation operation = cap.prepareResources(value.io(), parallelism, List.of(action));
+            return new OperationBatch(List.of(operation), null);
+        };
+    }
+
+    public record AuraPayload(
+            float amount,
+            IoDirection io,
+            int chunkRange,
+            float minPerChunk,
+            float maxPerChunk) {
+        public static final MapCodec<AuraPayload> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+                Codec.FLOAT.fieldOf("amount").forGetter(AuraPayload::amount),
+                Codec.STRING.xmap(IoDirection::valueOf, IoDirection::name).fieldOf("io").forGetter(AuraPayload::io),
+                Codec.INT.optionalFieldOf("chunk_range", 0).forGetter(AuraPayload::chunkRange),
+                Codec.FLOAT.optionalFieldOf("min_per_chunk", 0.0F).forGetter(AuraPayload::minPerChunk),
+                Codec.FLOAT.optionalFieldOf("max_per_chunk", 32766.0F).forGetter(AuraPayload::maxPerChunk)
+        ).apply(instance, AuraPayload::new));
+    }
+
+    public record EssentiaPayload(String aspect, int amount, IoDirection io) {
+        public static final MapCodec<EssentiaPayload> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+                Codec.STRING.fieldOf("aspect").forGetter(EssentiaPayload::aspect),
+                Codec.INT.fieldOf("amount").forGetter(EssentiaPayload::amount),
+                Codec.STRING.xmap(IoDirection::valueOf, IoDirection::name).fieldOf("io").forGetter(EssentiaPayload::io)
+        ).apply(instance, EssentiaPayload::new));
+    }
+}
