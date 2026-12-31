@@ -1,5 +1,6 @@
 package com.blackmoss.modularthaumaturge.data.tag;
 
+import cn.howxu.mmcr.registry.ModBlocks;
 import com.blackmoss.modularthaumaturge.ModularThaumaturge;
 import com.blackmoss.modularthaumaturge.hatch.MTHatchKind;
 import com.blackmoss.modularthaumaturge.hatch.MTHatchKinds;
@@ -24,6 +25,7 @@ public final class ModBlockTagsProvider extends BlockTagsProvider {
 
     @Override
     protected void addTags(HolderLookup.@NonNull Provider registries) {
+        tag(ModBlocks.BASIC_CASING_CTM).add(MTBlocks.ALCHEMICAL_CASING.get(), MTBlocks.ADVANCED_ALCHEMICAL_CASING.get());
         for (MTHatchKind kind : MTHatchKinds.ALL) {
             Block block = MTBlocks.byId(kind.id()).get();
             for (Identifier tagId : HatchTags.tagIds(kind)) {

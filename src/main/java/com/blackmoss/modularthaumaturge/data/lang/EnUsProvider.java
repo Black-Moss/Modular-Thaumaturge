@@ -23,6 +23,10 @@ public class EnUsProvider extends LazyCatLanguageProvider {
             addItem(MTItems.byId(kind.id()), name);
             add("container.mmcr." + kind.id(), containerName(kind));
         }
+        addBlock(MTBlocks.ADVANCED_ALCHEMICAL_CASING, "Advanced Alchemical Casing");
+        addItem(MTItems.byId("advanced_alchemical_casing"), "Advanced Alchemical Casing");
+        addBlock(MTBlocks.ALCHEMICAL_CASING, "Alchemical Casing");
+        addItem(MTItems.byId("alchemical_casing"), "Alchemical Casing");
 
         add("requirement.thaumaturge:vis", "Vis");
         add("requirement.thaumaturge:vis.description", "Consume or produce vis in nearby chunks.");

@@ -1,0 +1,6 @@
+{
+  "multipart": [
+    { "apply": { "model": "mmcr:block/basic_casing_ctm" } },
+    { "apply": { "model": "modularthaumaturge:block/decoration/alchemical_casing" } }
+  ]
+}

@@ -1,4 +1,6 @@
 {
+  "block.modularthaumaturge.advanced_alchemical_casing": "Advanced Alchemical Casing",
+  "block.modularthaumaturge.alchemical_casing": "Alchemical Casing",
   "block.modularthaumaturge.essentia_input_bus": "Normal Essentia Input Bus",
   "block.modularthaumaturge.essentia_input_bus_big": "Big Essentia Input Bus",
   "block.modularthaumaturge.essentia_input_bus_huge": "Huge Essentia Input Bus",
@@ -145,6 +147,8 @@
   "gui.mmcr.failure.aura_output_blocked": "Not enough space for aura output",
   "gui.mmcr.failure.essentia_input_missing": "Not enough essentia input",
   "gui.mmcr.failure.essentia_output_blocked": "Not enough space for essentia output",
+  "item.modularthaumaturge.advanced_alchemical_casing": "Advanced Alchemical Casing",
+  "item.modularthaumaturge.alchemical_casing": "Alchemical Casing",
   "item.modularthaumaturge.essentia_input_bus": "Normal Essentia Input Bus",
   "item.modularthaumaturge.essentia_input_bus_big": "Big Essentia Input Bus",
   "item.modularthaumaturge.essentia_input_bus_huge": "Huge Essentia Input Bus",

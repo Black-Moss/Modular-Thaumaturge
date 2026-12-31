@@ -19,6 +19,8 @@ public final class MTCreativeTabs {
                     .title(Component.translatable("item_group." + ModularThaumaturge.MODID + "." + ModularThaumaturge.MODID))
                     .icon(() -> new ItemStack(MTBlocks.byId(MTHatchKinds.ESSENTIA_INPUT_BASE).get()))
                     .displayItems((_, output) -> {
+                        output.accept(MTBlocks.ALCHEMICAL_CASING.get());
+                        output.accept(MTBlocks.ADVANCED_ALCHEMICAL_CASING.get());
                         for (MTHatchKind kind : MTHatchKinds.ALL) {
                             output.accept(MTBlocks.byId(kind.id()).get());
                         }

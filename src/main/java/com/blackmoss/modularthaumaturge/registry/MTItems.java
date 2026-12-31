@@ -2,11 +2,11 @@ package com.blackmoss.modularthaumaturge.registry;
 
 import cn.howxu.mmcr.internal.item.InterfaceBlockItem;
 import com.blackmoss.modularthaumaturge.ModularThaumaturge;
-import com.blackmoss.modularthaumaturge.hatch.MTHatchKind;
-import com.blackmoss.modularthaumaturge.hatch.MTHatchKinds;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.level.block.Block;
+import net.neoforged.neoforge.registries.DeferredBlock;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
@@ -20,12 +20,13 @@ public final class MTItems {
 
     static {
         Map<String, DeferredHolder<Item, Item>> map = new LinkedHashMap<>();
-        for (MTHatchKind kind : MTHatchKinds.ALL) {
-            String name = kind.id();
-            map.put(name, ITEMS.register(name, () -> new InterfaceBlockItem(MTBlocks.byId(name).get(),
-                    new Item.Properties().setId(ResourceKey.create(Registries.ITEM, ModularThaumaturge.id(name))))));
-        }
+        MTBlocks.BLOCKS_BY_ID.forEach((name, block) -> map.put(name, registerBlockItem(name, block)));
         ITEMS_BY_ID = Collections.unmodifiableMap(map);
+    }
+
+    private static DeferredHolder<Item, Item> registerBlockItem(String name, DeferredBlock<Block> block) {
+        return ITEMS.register(name, () -> new InterfaceBlockItem(block.get(),
+                new Item.Properties().setId(ResourceKey.create(Registries.ITEM, ModularThaumaturge.id(name)))));
     }
 
     public static DeferredHolder<Item, Item> byId(String id) {

@@ -1,4 +1,6 @@
 {
+  "block.modularthaumaturge.advanced_alchemical_casing": "高级炼金外壳",
+  "block.modularthaumaturge.alchemical_casing": "炼金外壳",
   "block.modularthaumaturge.essentia_input_bus": "普通源质输入仓",
   "block.modularthaumaturge.essentia_input_bus_big": "大型源质输入仓",
   "block.modularthaumaturge.essentia_input_bus_huge": "巨型源质输入仓",
@@ -145,6 +147,8 @@
   "gui.mmcr.failure.aura_output_blocked": "没有足够的空间输出灵气",
   "gui.mmcr.failure.essentia_input_missing": "缺少源质输入",
   "gui.mmcr.failure.essentia_output_blocked": "没有足够的空间用于源质输出",
+  "item.modularthaumaturge.advanced_alchemical_casing": "高级炼金外壳",
+  "item.modularthaumaturge.alchemical_casing": "炼金外壳",
   "item.modularthaumaturge.essentia_input_bus": "普通源质输入仓",
   "item.modularthaumaturge.essentia_input_bus_big": "大型源质输入仓",
   "item.modularthaumaturge.essentia_input_bus_huge": "巨型源质输入仓",

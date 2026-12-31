@@ -23,6 +23,10 @@ public class ZhCnProvider extends LazyCatLanguageProvider {
             addItem(MTItems.byId(kind.id()), name);
             add("container.mmcr." + kind.id(), name);
         }
+        addBlock(MTBlocks.ADVANCED_ALCHEMICAL_CASING, "高级炼金外壳");
+        addItem(MTItems.byId("advanced_alchemical_casing"), "高级炼金外壳");
+        addBlock(MTBlocks.ALCHEMICAL_CASING, "炼金外壳");
+        addItem(MTItems.byId("alchemical_casing"), "炼金外壳");
 
         add("requirement.thaumaturge:vis", "灵气");
         add("requirement.thaumaturge:vis.description", "消耗或产生附近区块中的灵气。");

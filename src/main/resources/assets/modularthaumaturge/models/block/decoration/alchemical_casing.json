@@ -1,0 +1,6 @@
+{
+  "parent": "mmcr:block/decoration/template",
+  "textures": {
+    "decoration": "modularthaumaturge:block/decoration/alchemical_casing"
+  }
+}
