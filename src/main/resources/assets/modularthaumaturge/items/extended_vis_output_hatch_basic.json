@@ -1,5 +1,6 @@
 {
   "model": {
-    "type": "mmcr:dynamic_machine_item"
+    "type": "minecraft:model",
+    "model": "modularthaumaturge:item/extended_vis_output_hatch_basic"
   }
 }

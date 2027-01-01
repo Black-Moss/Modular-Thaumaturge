@@ -1,0 +1,5 @@
+{
+  "parent": "mmcr:block/dynamic_io_port",
+  "loader": "mmcr:dynamic_port_overlay",
+  "block": "modularthaumaturge:flux_output_hatch_ludicrous"
+}

@@ -1,7 +1,7 @@
 {
   "variants": {
     "": {
-      "type": "mmcr:dynamic_port_overlay"
+      "model": "mmcr:block/dynamic_port_overlay"
     }
   }
 }
