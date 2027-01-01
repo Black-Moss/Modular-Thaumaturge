@@ -23,7 +23,7 @@ public final class MTCapabilities {
             event.registerBlockEntity(EssentiaCapabilities.STORAGE, type,
                     (be, side) -> side != null && be instanceof EssentiaHatchBlockEntity hatch ? hatch.storage() : null);
             event.registerBlockEntity(AspectCapabilities.CONTAINER, type,
-                    (be, _) -> be instanceof EssentiaHatchBlockEntity hatch ? hatch : null);
+                    (be, side) -> be instanceof EssentiaHatchBlockEntity hatch ? hatch : null);
         }
     }
 }

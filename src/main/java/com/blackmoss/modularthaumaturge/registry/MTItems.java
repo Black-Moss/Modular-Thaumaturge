@@ -2,8 +2,6 @@ package com.blackmoss.modularthaumaturge.registry;
 
 import cn.howxu.mmcr.internal.item.InterfaceBlockItem;
 import com.blackmoss.modularthaumaturge.ModularThaumaturge;
-import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
 import net.neoforged.neoforge.registries.DeferredBlock;
@@ -25,8 +23,7 @@ public final class MTItems {
     }
 
     private static DeferredHolder<Item, Item> registerBlockItem(String name, DeferredBlock<Block> block) {
-        return ITEMS.register(name, () -> new InterfaceBlockItem(block.get(),
-                new Item.Properties().setId(ResourceKey.create(Registries.ITEM, ModularThaumaturge.id(name)))));
+        return ITEMS.register(name, () -> new InterfaceBlockItem(block.get(), new Item.Properties()));
     }
 
     public static DeferredHolder<Item, Item> byId(String id) {

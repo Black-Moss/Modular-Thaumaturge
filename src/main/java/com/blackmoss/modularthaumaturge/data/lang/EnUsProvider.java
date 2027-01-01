@@ -5,28 +5,25 @@ import com.blackmoss.modularthaumaturge.ModularThaumaturge;
 import com.blackmoss.modularthaumaturge.hatch.MTHatchKind;
 import com.blackmoss.modularthaumaturge.hatch.MTHatchKinds;
 import com.blackmoss.modularthaumaturge.registry.MTBlocks;
-import com.blackmoss.modularthaumaturge.registry.MTCreativeTabs;
-import com.blackmoss.modularthaumaturge.registry.MTItems;
 import net.minecraft.data.PackOutput;
 
 public class EnUsProvider extends LazyCatLanguageProvider {
     public EnUsProvider(PackOutput output) {
         super(output, ModularThaumaturge.MODID, "en_us");
     }
-
     @Override
     protected void addTranslations() {
-        addCreativeModeTab(MTCreativeTabs.MODULARTHAUMATURGE.get(), "Modular Thaumaturge");
+        add("item_group.modularthaumaturge.modularthaumaturge", "Modular Thaumaturge");
         for (MTHatchKind kind : MTHatchKinds.ALL) {
             String name = displayName(kind);
             addBlock(MTBlocks.byId(kind.id()), name);
-            addItem(MTItems.byId(kind.id()), name);
+            add("item." + ModularThaumaturge.MODID + "." + kind.id(), name);
             add("container.mmcr." + kind.id(), containerName(kind));
         }
         addBlock(MTBlocks.ADVANCED_ALCHEMICAL_CASING, "Advanced Alchemical Casing");
-        addItem(MTItems.byId("advanced_alchemical_casing"), "Advanced Alchemical Casing");
+        add("item." + ModularThaumaturge.MODID + ".advanced_alchemical_casing", "Advanced Alchemical Casing");
         addBlock(MTBlocks.ALCHEMICAL_CASING, "Alchemical Casing");
-        addItem(MTItems.byId("alchemical_casing"), "Alchemical Casing");
+        add("item." + ModularThaumaturge.MODID + ".alchemical_casing", "Alchemical Casing");
 
         add("requirement.thaumaturge:vis", "Vis");
         add("requirement.thaumaturge:vis.description", "Consume or produce vis in nearby chunks.");
@@ -128,4 +125,6 @@ public class EnUsProvider extends LazyCatLanguageProvider {
             default -> throw new IllegalArgumentException("Unknown hatch base: " + baseId);
         };
     }
+
+
 }

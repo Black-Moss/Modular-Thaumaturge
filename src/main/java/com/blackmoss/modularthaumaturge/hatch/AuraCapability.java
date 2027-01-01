@@ -12,10 +12,11 @@ import cn.howxu.mmcr.publicapi.recipe.IoDirection;
 import com.blackmoss.modularthaumaturge.block.HatchBlockEntity;
 import com.blackmoss.modularthaumaturge.common.AuraAmounts;
 import com.leclowndu93150.thaumaturge.api.aura.AuraHelper;
+import com.leclowndu93150.thaumaturge.api.transaction.Transaction;
+import com.leclowndu93150.thaumaturge.api.transaction.TransactionContext;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.Level;
-import net.neoforged.neoforge.transfer.transaction.TransactionContext;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.*;
@@ -86,13 +87,19 @@ public final class AuraCapability implements MachineCapability, OperationFacet {
     @Override
     public CapabilityOperation prepareOperation(CapabilityRequest request) {
         if (!(request instanceof CapabilityRequests.ValueRequest valueRequest))
-            return _ -> failure(BuiltinFailureReasons.UNSUPPORTED_REQUEST, Map.of());
+            return () -> failure(BuiltinFailureReasons.UNSUPPORTED_REQUEST, Map.of());
         IoDirection io = valueRequest.insert() ? IoDirection.OUTPUT : IoDirection.INPUT;
-        return transaction -> apply(io, valueRequest.amount(), 0, 0.0F, MAX_PER_CHUNK, transaction)
-                ? CapabilityResult.successful()
-                : failure(io == IoDirection.OUTPUT
-                        ? BuiltinFailureReasons.MISSING_OUTPUT : BuiltinFailureReasons.MISSING_INPUT,
-                Map.of("limit", Long.toString(_port.capacity())));
+        return () -> {
+            try (Transaction transaction = Transaction.openRoot()) {
+                boolean applied = apply(io, valueRequest.amount(), 0, 0.0F, MAX_PER_CHUNK, transaction);
+                if (!applied)
+                    return failure(io == IoDirection.OUTPUT
+                                    ? BuiltinFailureReasons.MISSING_OUTPUT : BuiltinFailureReasons.MISSING_INPUT,
+                            Map.of("limit", Long.toString(_port.capacity())));
+                transaction.commit();
+                return CapabilityResult.successful();
+            }
+        };
     }
 
     public boolean apply(

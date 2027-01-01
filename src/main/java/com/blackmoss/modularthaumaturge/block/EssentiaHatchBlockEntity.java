@@ -12,19 +12,20 @@ import com.leclowndu93150.thaumaturge.api.aspect.IAspectSource;
 import com.leclowndu93150.thaumaturge.api.essentia.EssentiaAccess;
 import com.leclowndu93150.thaumaturge.api.essentia.IEssentiaStorage;
 import com.leclowndu93150.thaumaturge.api.essentia.IEssentiaTransport;
+import com.leclowndu93150.thaumaturge.api.transaction.SnapshotJournal;
+import com.leclowndu93150.thaumaturge.api.transaction.TransactionContext;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.NbtOps;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.storage.ValueInput;
-import net.minecraft.world.level.storage.ValueOutput;
-import net.neoforged.neoforge.transfer.transaction.SnapshotJournal;
-import net.neoforged.neoforge.transfer.transaction.TransactionContext;
 import org.jspecify.annotations.Nullable;
 
-@SuppressWarnings("deprecation")
+@SuppressWarnings({"deprecation", "removal"})
 public final class EssentiaHatchBlockEntity extends HatchBlockEntity implements IEssentiaTransport, IAspectSource {
     private static final String ESSENTIA_KEY = "essentia";
     private static final int INPUT_SUCTION = 128;
@@ -76,24 +77,29 @@ public final class EssentiaHatchBlockEntity extends HatchBlockEntity implements 
         return taken;
     }
 
-    private int directInsert(Holder<IAspect> aspect, int amount) {
+    private int directInsert(Holder<IAspect> aspect, int amount, boolean simulate) {
         int accepted = Math.clamp(essentiaCapacity() - contents.totalAmount(), 0, amount);
         if (accepted <= 0) return 0;
-        contents = contents.add(aspect, accepted);
-        committed();
+        if (!simulate) {
+            contents = contents.add(aspect, accepted);
+            committed();
+        }
         return accepted;
     }
 
-    private int directExtract(Holder<IAspect> aspect, int amount) {
+    private int directExtract(Holder<IAspect> aspect, int amount, boolean simulate) {
         int taken = Math.min(amount, contents.amountOf(aspect));
         if (taken <= 0) return 0;
-        contents = contents.remove(aspect, taken);
-        committed();
+        if (!simulate) {
+            contents = contents.remove(aspect, taken);
+            committed();
+        }
         return taken;
     }
 
     private void committed() {
         revision++;
+        setChanged();
         notifyStorageChanged();
         if (level != null && !level.isClientSide()) {
             BlockState state = getBlockState();
@@ -125,7 +131,7 @@ public final class EssentiaHatchBlockEntity extends HatchBlockEntity implements 
             if (offered == null || source.getEssentiaAmount(touching) < PULL_AMOUNT) continue;
             int taken = source.takeEssentia(offered, PULL_AMOUNT, touching);
             if (taken <= 0) continue;
-            int accepted = directInsert(offered, taken);
+            int accepted = directInsert(offered, taken, false);
             if (accepted < taken) {
                 source.addEssentia(offered, taken - accepted, touching);
             }
@@ -195,13 +201,13 @@ public final class EssentiaHatchBlockEntity extends HatchBlockEntity implements 
     @Override
     public int addEssentia(Holder<IAspect> aspect, int amount, Direction side) {
         if (amount <= 0 || !canInputFrom(side)) return 0;
-        return directInsert(aspect, amount);
+        return directInsert(aspect, amount, false);
     }
 
     @Override
     public int takeEssentia(Holder<IAspect> aspect, int amount, Direction side) {
         if (amount <= 0 || !canOutputTo(side)) return 0;
-        return directExtract(aspect, amount);
+        return directExtract(aspect, amount, false);
     }
 
     @Override
@@ -239,13 +245,13 @@ public final class EssentiaHatchBlockEntity extends HatchBlockEntity implements 
     @Override
     public int fill(Holder<IAspect> aspect, int amount) {
         if (amount <= 0 || !isInputBus()) return amount;
-        return amount - directInsert(aspect, amount);
+        return amount - directInsert(aspect, amount, false);
     }
 
     @Override
     public boolean drain(Holder<IAspect> aspect, int amount) {
         if (amount <= 0 || !isOutputBus() || contents.amountOf(aspect) < amount) return false;
-        return directExtract(aspect, amount) == amount;
+        return directExtract(aspect, amount, false) == amount;
     }
 
     @Override
@@ -254,15 +260,19 @@ public final class EssentiaHatchBlockEntity extends HatchBlockEntity implements 
     }
 
     @Override
-    protected void saveAdditional(ValueOutput output) {
-        super.saveAdditional(output);
-        output.store(ESSENTIA_KEY, AspectList.CODEC, contents);
+    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+        super.saveAdditional(tag, registries);
+        AspectList.CODEC.encodeStart(registries.createSerializationContext(NbtOps.INSTANCE), contents)
+                .result().ifPresent(encoded -> tag.put(ESSENTIA_KEY, encoded));
     }
 
     @Override
-    protected void loadAdditional(ValueInput input) {
-        super.loadAdditional(input);
-        AspectList loaded = input.read(ESSENTIA_KEY, AspectList.CODEC).orElse(AspectList.EMPTY);
+    protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+        super.loadAdditional(tag, registries);
+        AspectList loaded = tag.getCompound(ESSENTIA_KEY).isEmpty()
+                ? AspectList.EMPTY
+                : AspectList.CODEC.parse(registries.createSerializationContext(NbtOps.INSTANCE), tag.getCompound(ESSENTIA_KEY))
+                .resultOrPartial().orElse(AspectList.EMPTY);
         contents = loaded.totalAmount() > essentiaCapacity() ? AspectList.EMPTY : loaded;
     }
 
@@ -290,8 +300,18 @@ public final class EssentiaHatchBlockEntity extends HatchBlockEntity implements 
         }
 
         @Override
+        public int insert(Holder<IAspect> aspect, int amount, boolean simulate) {
+            return isInputBus() ? EssentiaHatchBlockEntity.this.directInsert(aspect, amount, simulate) : 0;
+        }
+
+        @Override
         public int insert(Holder<IAspect> aspect, int amount, TransactionContext transaction) {
             return isInputBus() ? EssentiaHatchBlockEntity.this.insert(aspect, amount, transaction) : 0;
+        }
+
+        @Override
+        public int extract(Holder<IAspect> aspect, int amount, boolean simulate) {
+            return isOutputBus() ? EssentiaHatchBlockEntity.this.directExtract(aspect, amount, simulate) : 0;
         }
 
         @Override

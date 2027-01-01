@@ -217,7 +217,7 @@
   "item.modularthaumaturge.vis_output_hatch_reinforced": "强化灵气输出仓",
   "item.modularthaumaturge.vis_output_hatch_small": "小型灵气输出仓",
   "item.modularthaumaturge.vis_output_hatch_tiny": "微型灵气输出仓",
-  "item_group.modularthaumaturge.modularthaumaturge": "模块化神秘使",
+  "itemGroup.modularthaumaturge.modularthaumaturge": "模块化神秘使",
   "requirement.thaumaturge:essentia": "源质",
   "requirement.thaumaturge:essentia.description": "与相邻的源质容器交换源质。",
   "requirement.thaumaturge:flux": "咒波",

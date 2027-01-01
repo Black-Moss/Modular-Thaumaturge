@@ -1,7 +1,7 @@
 package com.blackmoss.modularthaumaturge.hatch;
 
 import cn.howxu.mmcr.api.capability.CapabilityType;
-import cn.howxu.mmcr.api.port.MachinePort;
+import cn.howxu.mmcr.internal.port.MachinePort;
 import cn.howxu.mmcr.registry.PortKinds;
 import cn.howxu.mmcr.util.IOType;
 import com.blackmoss.modularthaumaturge.ModularThaumaturge;
@@ -92,9 +92,6 @@ public final class MTHatchKinds {
         }
     }
 
-    private record SizeEntry(String id, long capacity, boolean extended, int detectionTier) {
-    }
-
     public static MTHatchKind byId(String id) {
         MTHatchKind kind = BY_ID.get(id);
         if (kind == null) {
@@ -127,5 +124,8 @@ public final class MTHatchKinds {
         if (!(port.kind() instanceof MTHatchKind kind))
             throw new IllegalStateException("Expected an MTHatchKind");
         return kind;
+    }
+
+    private record SizeEntry(String id, long capacity, boolean extended, int detectionTier) {
     }
 }

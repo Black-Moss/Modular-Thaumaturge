@@ -4,7 +4,9 @@ import cn.howxu.mmcr.MMCR;
 import cn.howxu.mmcr.api.capability.CapabilityDirections;
 import cn.howxu.mmcr.api.capability.CapabilityType;
 import cn.howxu.mmcr.api.capability.type.CapabilityBinding;
+import cn.howxu.mmcr.api.capability.type.CapabilityFactory;
 import cn.howxu.mmcr.api.port.PortDefinition;
+import cn.howxu.mmcr.api.port.PortTierPolicy;
 import cn.howxu.mmcr.internal.block.IOPortBlock;
 import cn.howxu.mmcr.internal.port.IOPortKind;
 import cn.howxu.mmcr.internal.port.PortFamilyDescriptor;
@@ -14,7 +16,7 @@ import com.blackmoss.modularthaumaturge.ModularThaumaturge;
 import com.blackmoss.modularthaumaturge.block.HatchBlockEntity;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -55,16 +57,17 @@ public final class MTHatchKind implements IOPortKind {
         this.capacity = capacity;
         this.detectionTier = detectionTier;
         this.entityFactory = entityFactory;
+        CapabilityFactory factory = context -> {
+            if (!(context.host() instanceof HatchBlockEntity port)) {
+                throw new IllegalStateException("Expected an MTHatchBlockEntity host");
+            }
+            return port.createMachineCapability();
+        };
         this.definition = PortDefinition.of(ModularThaumaturge.id(id), new CapabilityBinding(
                 capabilityType,
                 CapabilityDirections.of(ioType),
-                context -> {
-                    if (!(context.host() instanceof HatchBlockEntity port)) {
-                        throw new IllegalStateException("Expected an MTHatchBlockEntity host");
-                    }
-                    return port.createMachineCapability();
-                },
-                (ignored, _) -> true,
+                factory,
+                PortTierPolicy.always(),
                 false
         ));
     }
@@ -108,7 +111,7 @@ public final class MTHatchKind implements IOPortKind {
         return entityFactory;
     }
 
-    public Identifier familyId() {
+    public ResourceLocation familyId() {
         return capabilityType.id();
     }
 
@@ -123,12 +126,12 @@ public final class MTHatchKind implements IOPortKind {
     }
 
     @Override
-    public List<Identifier> overlayTextures() {
+    public List<ResourceLocation> overlayTextures() {
         String family = capabilityType.id().getPath();
-        Identifier base = ModularThaumaturge.id("block/overlay/base/" + family);
-        Identifier direction = MMCR.id("block/overlay/direction/" + (ioType == IOType.INPUT ? "input" : "output"));
-        Identifier type = ModularThaumaturge.id("block/overlay/type/" + family);
-        Identifier tier = extended
+        ResourceLocation base = ModularThaumaturge.id("block/overlay/base/" + family);
+        ResourceLocation direction = MMCR.id("block/overlay/direction/" + (ioType == IOType.INPUT ? "input" : "output"));
+        ResourceLocation type = ModularThaumaturge.id("block/overlay/type/" + family);
+        ResourceLocation tier = extended
                 ? MMCR.id("block/overlay/tier/extended/" + sizeId)
                 : MMCR.id("block/overlay/tier/" + sizeId);
         return List.of(base, direction, type, tier);

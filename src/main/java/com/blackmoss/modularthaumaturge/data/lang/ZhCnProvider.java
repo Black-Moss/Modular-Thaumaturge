@@ -5,8 +5,6 @@ import com.blackmoss.modularthaumaturge.ModularThaumaturge;
 import com.blackmoss.modularthaumaturge.hatch.MTHatchKind;
 import com.blackmoss.modularthaumaturge.hatch.MTHatchKinds;
 import com.blackmoss.modularthaumaturge.registry.MTBlocks;
-import com.blackmoss.modularthaumaturge.registry.MTCreativeTabs;
-import com.blackmoss.modularthaumaturge.registry.MTItems;
 import net.minecraft.data.PackOutput;
 
 public class ZhCnProvider extends LazyCatLanguageProvider {
@@ -14,19 +12,20 @@ public class ZhCnProvider extends LazyCatLanguageProvider {
         super(output, ModularThaumaturge.MODID, "zh_cn");
     }
 
+
     @Override
     protected void addTranslations() {
-        addCreativeModeTab(MTCreativeTabs.MODULARTHAUMATURGE.get(), "模块化神秘使");
+        add("item_group.modularthaumaturge.modularthaumaturge", "模块化神秘使");
         for (MTHatchKind kind : MTHatchKinds.ALL) {
             String name = displayName(kind);
             addBlock(MTBlocks.byId(kind.id()), name);
-            addItem(MTItems.byId(kind.id()), name);
+            add("item." + ModularThaumaturge.MODID + "." + kind.id(), name);
             add("container.mmcr." + kind.id(), name);
         }
         addBlock(MTBlocks.ADVANCED_ALCHEMICAL_CASING, "高级炼金外壳");
-        addItem(MTItems.byId("advanced_alchemical_casing"), "高级炼金外壳");
+        add("item." + ModularThaumaturge.MODID + ".advanced_alchemical_casing", "高级炼金外壳");
         addBlock(MTBlocks.ALCHEMICAL_CASING, "炼金外壳");
-        addItem(MTItems.byId("alchemical_casing"), "炼金外壳");
+        add("item." + ModularThaumaturge.MODID + ".alchemical_casing", "炼金外壳");
 
         add("requirement.thaumaturge:vis", "灵气");
         add("requirement.thaumaturge:vis.description", "消耗或产生附近区块中的灵气。");

@@ -5,13 +5,13 @@ import com.blackmoss.modularthaumaturge.ModularThaumaturge;
 import mezz.jei.api.IModPlugin;
 import mezz.jei.api.JeiPlugin;
 import mezz.jei.api.registration.IRecipeCategoryRegistration;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import org.jspecify.annotations.NonNull;
 
 @JeiPlugin
 public final class ModularThaumaturgeJeiPlugin implements IModPlugin {
     @Override
-    public @NonNull Identifier getPluginUid() {
+    public @NonNull ResourceLocation getPluginUid() {
         return ModularThaumaturge.id("jei");
     }
 

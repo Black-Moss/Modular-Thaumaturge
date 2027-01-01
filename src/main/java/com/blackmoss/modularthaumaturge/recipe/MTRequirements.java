@@ -18,16 +18,12 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import net.minecraft.resources.Identifier;
-import org.jspecify.annotations.NonNull;
+import net.minecraft.resources.ResourceLocation;
 
 import java.util.*;
 
 public final class MTRequirements {
-    private static final Identifier VIS_ID = TTIds.rl("vis");
-    private static final Identifier FLUX_ID = TTIds.rl("flux");
-    private static final Identifier ESSENTIA_ID = TTIds.rl("essentia");
-
+    private static final ResourceLocation ESSENTIA_ID = TTIds.rl("essentia");
     private static final Codec<IoDirection> IO_CODEC = Codec.STRING.comapFlatMap(
             value -> switch (value.toLowerCase(Locale.ROOT)) {
                 case "input" -> DataResult.success(IoDirection.INPUT);
@@ -35,26 +31,27 @@ public final class MTRequirements {
                 default -> DataResult.error(() -> "Unknown IO direction: " + value);
             },
             value -> value == IoDirection.INPUT ? "input" : "output");
-
+    public static final RequirementKind<EssentiaPayload> ESSENTIA = registerEssentia();
+    private static final ResourceLocation VIS_ID = TTIds.rl("vis");
     public static final RequirementKind<AuraPayload> VIS =
             registerAura("vis", VIS_ID, MTHatchKinds.VIS.id(), "vis");
+    private static final ResourceLocation FLUX_ID = TTIds.rl("flux");
     public static final RequirementKind<AuraPayload> FLUX =
             registerAura("flux", FLUX_ID, MTHatchKinds.FLUX.id(), "flux");
-    public static final RequirementKind<EssentiaPayload> ESSENTIA = registerEssentia();
 
     private static RequirementKind<AuraPayload> registerAura(
             String path,
-            Identifier requirementId,
-            Identifier capabilityId,
+            ResourceLocation requirementId,
+            ResourceLocation capabilityId,
             String tag) {
         return RequirementKinds.register(new RequirementExtension<>() {
             @Override
-            public Identifier id() {
+            public ResourceLocation id() {
                 return requirementId;
             }
 
             @Override
-            public Set<Identifier> capabilityIds() {
+            public Set<ResourceLocation> capabilityIds() {
                 return Set.of(capabilityId);
             }
 
@@ -95,8 +92,8 @@ public final class MTRequirements {
 
     private static RequirementPlanSpec planAura(
             String path,
-            Identifier requirementId,
-            Identifier capabilityId,
+            ResourceLocation requirementId,
+            ResourceLocation capabilityId,
             AuraPayload value,
             PlanningView context) {
         List<CapabilityAccess> caps = context.capabilities().stream()
@@ -110,12 +107,12 @@ public final class MTRequirements {
         return context.deferred(context.requestedParallelism(), planner, null);
     }
 
-    private static @NonNull OperationPlanner getPlanner(AuraPayload value, List<CapabilityAccess> caps) {
+    private static OperationPlanner getPlanner(AuraPayload value, List<CapabilityAccess> caps) {
         long amountMilli = AuraAmounts.toMilli(value.amount());
         CapabilityAccess cap = caps.getFirst();
         boolean insert = value.io() == IoDirection.OUTPUT;
 
-        return (parallelism, _) -> {
+        return (parallelism, ignored) -> {
             if (amountMilli <= 0L) return new OperationBatch(List.of(), null);
             RecipeOperation operation = cap.prepareValue(value.io(), parallelism,
                     Math.multiplyExact(parallelism, amountMilli), insert);
@@ -126,12 +123,12 @@ public final class MTRequirements {
     private static RequirementKind<EssentiaPayload> registerEssentia() {
         return RequirementKinds.register(new RequirementExtension<>() {
             @Override
-            public Identifier id() {
+            public ResourceLocation id() {
                 return ESSENTIA_ID;
             }
 
             @Override
-            public Set<Identifier> capabilityIds() {
+            public Set<ResourceLocation> capabilityIds() {
                 return Set.of(MTHatchKinds.ESSENTIA.id());
             }
 
@@ -176,12 +173,12 @@ public final class MTRequirements {
                                     Set.of(BuiltinFailureReasons.MISSING_INPUT.id(), ModularThaumaturge.id("missing_essentia_bus")),
                                     ResourceWakeupSpec.Reason.INPUT_AVAILABLE,
                                     EssentiaCapability.AspectResource.class,
-                                    _ -> true));
+                                    ignored -> true));
                         return List.of(new ResourceWakeupSpec<>(
                                 Set.of(BuiltinFailureReasons.MISSING_OUTPUT.id()),
                                 ResourceWakeupSpec.Reason.OUTPUT_CAPACITY,
                                 EssentiaCapability.AspectResource.class,
-                                _ -> true));
+                                ignored -> true));
                     }
                 };
             }
@@ -201,15 +198,15 @@ public final class MTRequirements {
         return context.deferred(context.requestedParallelism(), planner, null);
     }
 
-    private static @NonNull OperationPlanner getPlanner(EssentiaPayload value, List<CapabilityAccess> caps) {
+    private static OperationPlanner getPlanner(EssentiaPayload value, List<CapabilityAccess> caps) {
         CapabilityAccess cap = caps.getFirst();
         boolean insert = value.io() == IoDirection.OUTPUT;
 
-        return (parallelism, _) -> {
+        return (parallelism, ignored) -> {
             if (value.aspects().isEmpty()) return new OperationBatch(List.of(), null);
             List<ResourceAction<EssentiaCapability.AspectResource>> actions = new ArrayList<>();
             for (AspectInstance entry : value.aspects().entries()) {
-                String aspectId = entry.aspect().unwrapKey().map(key -> key.identifier().toString()).orElse(null);
+                String aspectId = entry.aspect().unwrapKey().map(key -> key.location().toString()).orElse(null);
                 if (aspectId == null) return new OperationBatch(List.of(), null);
                 actions.add(new ResourceAction<>(0, new EssentiaCapability.AspectResource(aspectId),
                         Math.multiplyExact(parallelism, entry.amount()), insert));

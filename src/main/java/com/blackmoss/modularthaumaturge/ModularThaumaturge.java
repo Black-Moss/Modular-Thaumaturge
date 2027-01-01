@@ -1,8 +1,6 @@
 package com.blackmoss.modularthaumaturge;
 
 import com.blackmoss.modularthaumaturge.data.ModBlockLootSubProvider;
-import com.blackmoss.modularthaumaturge.data.ModModelProvider;
-import com.blackmoss.modularthaumaturge.data.ModRecipeProvider;
 import com.blackmoss.modularthaumaturge.data.lang.EnUsProvider;
 import com.blackmoss.modularthaumaturge.data.lang.ZhCnProvider;
 import com.blackmoss.modularthaumaturge.data.tag.ModBlockTagsProvider;
@@ -14,7 +12,7 @@ import com.blackmoss.modularthaumaturge.registry.MTCreativeTabs;
 import com.blackmoss.modularthaumaturge.registry.MTItems;
 import com.mojang.logging.LogUtils;
 import net.minecraft.data.loot.LootTableProvider;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -45,21 +43,19 @@ public class ModularThaumaturge {
                 MTRequirements.ESSENTIA.id());
     }
 
-    public static Identifier id(String path) {
-        return Identifier.fromNamespaceAndPath(MODID, path);
+    public static ResourceLocation id(String path) {
+        return ResourceLocation.fromNamespaceAndPath(MODID, path);
     }
 
     @SubscribeEvent
-    public static void onGatherData(GatherDataEvent.Client event) {
+    public static void onGatherData(GatherDataEvent event) {
         event.createProvider(EnUsProvider::new);
         event.createProvider(ZhCnProvider::new);
 
-        event.createProvider(ModRecipeProvider.Runner::new);
-
-        event.createProvider(ModItemTagsProvider::new);
-        event.createProvider(ModBlockTagsProvider::new);
-
-        event.createProvider(ModModelProvider::new);
+        event.createProvider((output, registries) -> new ModItemTagsProvider(
+                output, registries, event.getExistingFileHelper()));
+        event.createProvider((output, registries) -> new ModBlockTagsProvider(
+                output, registries, event.getExistingFileHelper()));
 
         event.createProvider((output, registries) -> new LootTableProvider(
                 output,

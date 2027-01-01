@@ -10,7 +10,7 @@ import com.leclowndu93150.thaumaturge.compat.jei.ingredient.AspectIngredientRend
 import com.leclowndu93150.thaumaturge.compat.jei.ingredient.AspectIngredientType;
 import mezz.jei.api.ingredients.IIngredientType;
 import mezz.jei.api.recipe.transfer.IRecipeTransferHandler;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 
 import java.util.List;
 import java.util.Optional;
@@ -19,7 +19,7 @@ public final class EssentiaJeiAdapter implements JeiIngredientAdapter {
     public static final EssentiaJeiAdapter INSTANCE = new EssentiaJeiAdapter();
 
     @Override
-    public Identifier typeId() {
+    public ResourceLocation typeId() {
         return MTRequirements.ESSENTIA.id();
     }
 
@@ -35,7 +35,8 @@ public final class EssentiaJeiAdapter implements JeiIngredientAdapter {
         if (payload == null || payload.aspects().isEmpty()) return Optional.empty();
         List<AspectInstance> ingredients = payload.aspects().entries();
         return Optional.of(new JeiDisplayEntry(entry.role(), typeId(), ingredientType(),
-                ingredients, entry.amount(), entry.chance(), AspectIngredientRenderer.INSTANCE, false));
+                ingredients, (int) Math.min(entry.amount(), Integer.MAX_VALUE), entry.chance(),
+                AspectIngredientRenderer.INSTANCE, false));
     }
 
     @Override

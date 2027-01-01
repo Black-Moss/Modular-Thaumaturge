@@ -217,7 +217,7 @@
   "item.modularthaumaturge.vis_output_hatch_reinforced": "Reinforced Vis Output Hatch",
   "item.modularthaumaturge.vis_output_hatch_small": "Small Vis Output Hatch",
   "item.modularthaumaturge.vis_output_hatch_tiny": "Tiny Vis Output Hatch",
-  "item_group.modularthaumaturge.modularthaumaturge": "Modular Thaumaturge",
+  "itemGroup.modularthaumaturge.modularthaumaturge": "Modular Thaumaturge",
   "requirement.thaumaturge:essentia": "Essentia",
   "requirement.thaumaturge:essentia.description": "Transfer essentia with adjacent storage.",
   "requirement.thaumaturge:flux": "Flux",

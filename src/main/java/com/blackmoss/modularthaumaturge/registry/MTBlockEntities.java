@@ -11,6 +11,7 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.Set;
 import java.util.function.Supplier;
 
 public final class MTBlockEntities {
@@ -21,8 +22,9 @@ public final class MTBlockEntities {
     static {
         Map<String, DeferredHolder<BlockEntityType<?>, BlockEntityType<?>>> map = new LinkedHashMap<>();
         for (MTHatchKind kind : MTHatchKinds.ALL) {
+            //noinspection DataFlowIssue
             map.put(kind.id(), REGISTER.register(kind.id(),
-                    () -> new BlockEntityType<>(kind.entityFactory(), MTBlocks.blockFor(kind.id()))));
+                    () -> new BlockEntityType<>(kind.entityFactory(), Set.of(MTBlocks.blockFor(kind.id())), null)));
         }
         BES_BY_ID = Collections.unmodifiableMap(map);
     }

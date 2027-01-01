@@ -28,7 +28,7 @@ public final class MTBlocks {
         for (MTHatchKind kind : MTHatchKinds.ALL) {
             map.put(kind.id(), BLOCKS.registerBlock(kind.id(),
                     properties -> kind.createBlock(properties, MTBlockEntities.supplierFor(kind.id())),
-                    properties -> properties.mapColor(MapColor.METAL)));
+                    BlockBehaviour.Properties.of().mapColor(MapColor.METAL)));
         }
         ADVANCED_ALCHEMICAL_CASING = registerCasing("advanced_alchemical_casing", MachineCasingBlock::new, map);
         ALCHEMICAL_CASING = registerCasing("alchemical_casing", MachineCasingBlock::new, map);
@@ -47,7 +47,7 @@ public final class MTBlocks {
             String name,
             Function<BlockBehaviour.Properties, Block> factory,
             Map<String, DeferredBlock<Block>> map) {
-        DeferredBlock<Block> block = BLOCKS.registerBlock(name, factory, (properties) -> properties.mapColor(MapColor.METAL));
+        DeferredBlock<Block> block = BLOCKS.registerBlock(name, factory, BlockBehaviour.Properties.of().mapColor(MapColor.METAL));
         map.put(name, block);
         return block;
     }

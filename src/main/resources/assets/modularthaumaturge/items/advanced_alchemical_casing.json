@@ -2,8 +2,14 @@
   "model": {
     "type": "minecraft:composite",
     "models": [
-      { "type": "minecraft:model", "model": "mmcr:block/basic_casing" },
-      { "type": "minecraft:model", "model": "modularthaumaturge:block/decoration/advanced_alchemical_casing" }
+      {
+        "type": "minecraft:model",
+        "model": "mmcr:block/basic_casing"
+      },
+      {
+        "type": "minecraft:model",
+        "model": "modularthaumaturge:block/decoration/advanced_alchemical_casing"
+      }
     ]
   }
 }
