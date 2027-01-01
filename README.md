@@ -129,11 +129,11 @@ ServerEvents.recipes(event => {
 
 ## • Requirement Formats:
 
-| Type | Fields | Description |
-| --- | --- | --- |
-| `thaumaturge:essentia` | `io`, `aspects: [{ aspect, amount }]` | Transfers essentia with adjacent containers through essentia buses. |
-| `thaumaturge:vis` | `io`, `amount`, `chunk_range`, `min_per_chunk`, `max_per_chunk` | Consumes or produces vis in nearby chunks. |
-| `thaumaturge:flux` | `io`, `amount`, `chunk_range`, `min_per_chunk`, `max_per_chunk` | Consumes or produces flux in nearby chunks. |
+| Type                   | Fields                                                          | Description                                                         |
+|------------------------|-----------------------------------------------------------------|---------------------------------------------------------------------|
+| `thaumaturge:essentia` | `io`, `aspects: [{ aspect, amount }]`                           | Transfers essentia with adjacent containers through essentia buses. |
+| `thaumaturge:vis`      | `io`, `amount`, `chunk_range`, `min_per_chunk`, `max_per_chunk` | Consumes or produces vis in nearby chunks.                          |
+| `thaumaturge:flux`     | `io`, `amount`, `chunk_range`, `min_per_chunk`, `max_per_chunk` | Consumes or produces flux in nearby chunks.                         |
 
 `io` accepts `input` or `output` and defaults to `input`.
 
