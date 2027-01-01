@@ -59,10 +59,15 @@ base {
     archivesName = mod_id
 }
 
-java.toolchain.languageVersion = JavaLanguageVersion.of(25)
+java.toolchain.languageVersion = JavaLanguageVersion.of(21)
 
 neoForge {
     version = project.neo_version
+
+    parchment {
+        mappingsVersion = project.parchment_mappings_version
+        minecraftVersion = project.parchment_minecraft_version
+    }
 
     runs {
         client {
@@ -82,7 +87,7 @@ neoForge {
         }
 
         data {
-            clientData()
+            data()
             programArguments.addAll '--mod', project.mod_id, '--all', '--output', file('src/generated/resources/').getAbsolutePath(), '--existing', file('src/main/resources/').getAbsolutePath()
         }
 
@@ -109,7 +114,7 @@ dependencies {
     implementation "curse.maven:lazy-cat-1806291:${lazycat_id}"
 
     // Modular Machinery: Community Refoxed
-    implementation "maven.modrinth:modular-machinery-community-refoxed:26.1.2-${mmcr_version}"
+    implementation "maven.modrinth:modular-machinery-community-refoxed:1.21.1-${mmcr_version}"
 
     // Thaumaturge
     implementation "curse.maven:thaumaturge-1628024:${thaumaturge_id}"
@@ -118,8 +123,8 @@ dependencies {
     api("dev.latvian.mods:kubejs-neoforge:${kubejs_version}")
 
     // JEI
-    compileOnly "net.mezzdev.config:mezz_config-${minecraft_version}-config-api:${mezzconfig_version}"
-    runtimeOnly "net.mezzdev.config:mezz_config-${minecraft_version}-neoforge:${mezzconfig_version}"
+//    compileOnly "net.mezzdev.config:mezz_config-${minecraft_version}-config-api:${mezzconfig_version}"
+//    runtimeOnly "net.mezzdev.config:mezz_config-${minecraft_version}-neoforge:${mezzconfig_version}"
 
     compileOnly "mezz.jei:jei-${minecraft_version}-common-api:${jei_version}"
     compileOnly "mezz.jei:jei-${minecraft_version}-neoforge-api:${jei_version}"
@@ -127,31 +132,32 @@ dependencies {
     runtimeOnly "mezz.jei:jei-${minecraft_version}-neoforge:${jei_version}"
 
     // Lithostitched
-    implementation "maven.modrinth:lithostitched:${lithostitched_version}-neoforge-26.1"
+    implementation "maven.modrinth:lithostitched:${lithostitched_version}-neoforge-21.1"
 
     // Curios
-    compileOnly "top.theillusivec4.curios:curios-neoforge:${curios_version}+26.1.2:api"
-    runtimeOnly "top.theillusivec4.curios:curios-neoforge:${curios_version}+26.1.2"
+    compileOnly "top.theillusivec4.curios:curios-neoforge:${curios_version}+1.21.1:api"
+    runtimeOnly "top.theillusivec4.curios:curios-neoforge:${curios_version}+1.21.1"
 
     // Jade
-    implementation "maven.modrinth:jade:${jade_version}"
+    implementation "maven.modrinth:jade:${jade_version}+neoforge"
 }
 
 var generateModMetadata = tasks.register("generateModMetadata", ProcessResources) {
     var replaceProperties = [
-            minecraft_version         : minecraft_version,
-            minecraft_version_range   : minecraft_version_range,
-            neo_version               : neo_version,
-            mod_id                    : mod_id,
-            mod_name                  : mod_name,
-            mod_license               : mod_license,
-            mod_version               : mod_version,
-            mod_authors               : mod_authors,
-            mod_description           : mod_description,
-            lazycat_version           : lazycat_version,
-            mmcr_version              : mmcr_version,
-            thaumaturge_version       : thaumaturge_version,
-            kubejs_version            : kubejs_version
+            minecraft_version      : minecraft_version,
+            minecraft_version_range: minecraft_version_range,
+            neo_version            : neo_version,
+            loader_version_range   : loader_version_range,
+            mod_id                 : mod_id,
+            mod_name               : mod_name,
+            mod_license            : mod_license,
+            mod_version            : mod_version,
+            mod_authors            : mod_authors,
+            mod_description        : mod_description,
+            lazycat_version        : lazycat_version,
+            mmcr_version           : mmcr_version,
+            thaumaturge_version    : thaumaturge_version,
+            kubejs_version         : kubejs_version
     ]
     inputs.properties replaceProperties
     expand replaceProperties
